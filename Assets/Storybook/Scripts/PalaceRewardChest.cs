@@ -45,7 +45,8 @@ namespace Storybook
             pickup = SpawnReward(transform, position, loot);
         }
 
-        internal PalaceRewardPickup SpawnReward(Transform parent, Vector3 position, PalaceChestLoot reward)
+        internal PalaceRewardPickup SpawnReward(Transform parent, Vector3 position, PalaceChestLoot reward,
+            TreasureRewardDrop? treasureDrop = null)
         {
             Sprite sprite = reward.Kind switch
             {
@@ -58,7 +59,8 @@ namespace Storybook
             if (ownsSprite)
                 sprite = Sprite.Create(fragmentIcon,
                     new Rect(0, 0, fragmentIcon.width, fragmentIcon.height), new Vector2(.5f, .5f));
-            return PalaceRewardPickup.Spawn(parent, position, artwork.transform.rotation, reward, sprite, pickupGlow, pickupSparks, ownsSprite);
+            return PalaceRewardPickup.Spawn(parent, position, artwork.transform.rotation, reward, sprite, pickupGlow,
+                pickupSparks, ownsSprite, treasureDrop);
         }
 
     }

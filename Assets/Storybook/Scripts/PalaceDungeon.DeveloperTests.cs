@@ -156,6 +156,14 @@ namespace Storybook
         MonsterHealth testMonster;
         readonly List<PalaceRewardPickup> testPickups = new();
         TestMonsterKind testMonsterKind;
+        readonly Dictionary<PalaceRoomType, PalaceDungeonRoom> testSpecialRooms = new();
+        PalaceDungeonRoom testSpecialReturnRoom;
+        Vector3 testSpecialReturnPosition;
+        Rect testReturnBounds;
+
+        static bool IsTemporaryTestRoom(PalaceDungeonRoom room) => room != null && room.Layout.Id < 0;
+        internal bool InTestSpecialRoom => IsTemporaryTestRoom(Current);
+        internal bool CanResetTestTreasureChest => TreasureTestTarget()?.TreasureChest != null;
 
         internal bool CanSpawnTestMonster => !IsBossFloor &&
             (Current?.Layout.Type is PalaceRoomType.Start or PalaceRoomType.Combat);
@@ -166,24 +174,102 @@ namespace Storybook
             return BeginTestTravel(() => ReplaceTestFloor(floor));
         }
 
-        internal bool TestRoom(PalaceRoomType type) => BeginTestTravel(() =>
+        internal bool TestRoom(PalaceRoomType type)
         {
+            if (type is PalaceRoomType.Treasure or PalaceRoomType.Trial) return TestSpecialRoomTravel(type);
+            bool special = PalaceSpecialRooms.IsSpecial(type);
             int destinationFloor = type == PalaceRoomType.Boss ? LastRegularFloor + 1 : IsBossFloor ? 1 : Floor;
             PalaceDungeonRoom destination = destinationFloor == Floor ? FindTestRoom(type) : null;
-            // Abandoning an active encounter must also clear its waves, gates and effects.
-            if (destination == null || Current.InCombat && destination != Current)
+            var source = InTestSpecialRoom ? testSpecialReturnRoom : Current;
+            // Room travel must preserve the current floor, including any active encounter.
+            if (special && destination == null ||
+                destinationFloor == Floor && (destination == null || source.InCombat && destination != source))
+                return false;
+            return BeginTestTravel(() =>
             {
-                ReplaceTestFloor(destinationFloor, type == PalaceRoomType.Recovery ? 1f : null,
-                    requireMerchant: type == PalaceRoomType.Merchant);
-                destination = FindTestRoom(type);
-            }
-            if (destination == null) throw new InvalidOperationException($"Floor {Floor} has no {type} test room.");
+                if (destinationFloor != Floor)
+                {
+                    ReplaceTestFloor(destinationFloor);
+                    destination = FindTestRoom(type);
+                }
+                else if (InTestSpecialRoom) RestoreTestSpecialReturn();
+                if (destination == null) throw new InvalidOperationException($"Floor {Floor} has no {type} test room.");
 
-            Vector3 position = TestArrival(destination);
-            player.MoveToTestRoom(position);
+                Vector3 position = TestArrival(destination);
+                player.MoveToTestRoom(position);
+                Physics.SyncTransforms();
+                Enter(destination, true);
+            });
+        }
+
+        bool TestSpecialRoomTravel(PalaceRoomType type)
+        {
+            if (Current == null || StorybookTransition.IsBusy || !player.isActiveAndEnabled) return false;
+            var room = FindTestRoom(type);
+            chestResultUntil = 0d;
+            if (room != null)
+            {
+                if (InTestSpecialRoom) RestoreTestSpecialReturn();
+                MovePlayerIntoRoom(room, TestArrival(room), testReturnBounds);
+                return true;
+            }
+            if (!testSpecialRooms.TryGetValue(type, out room))
+            {
+                var prefab = specialRooms.PrefabFor(type) ?? startRoom;
+                if (prefab == null || !prefab.IsEmptySpecialRoomTemplate ||
+                    (type == PalaceRoomType.Treasure && treasureChestPrefab == null)) return false;
+                // Keep this room outside the floor's footprint and out of its graph and room list.
+                var node = new PalaceDungeonGraph.Room(-1, type, Vector2Int.zero, 0);
+                var direction = type == PalaceRoomType.Trial ? Vector3.back : Vector3.forward;
+                var position = rooms[0].transform.position + direction * FloorSpacing;
+                room = CreateRoom(prefab, node, position);
+                room.name = $"Developer {type} Room";
+                testSpecialRooms.Add(type, room);
+            }
+
+            if (room == Current) return true;
+            var previous = InTestSpecialRoom ? Current : null;
+            if (previous == null)
+            {
+                testSpecialReturnRoom = Current;
+                testSpecialReturnPosition = player.transform.position;
+                testSpecialReturnPosition.y = Current.transform.position.y;
+            }
+            room.gameObject.SetActive(true);
             Physics.SyncTransforms();
-            Enter(destination, true);
-        });
+            MovePlayerIntoRoom(room, TestArrival(room), ToMovementBounds(room.EntryBounds));
+            if (previous != null) previous.gameObject.SetActive(false);
+            return true;
+        }
+
+        internal bool ReturnFromTestSpecialRoom()
+        {
+            if (!InTestSpecialRoom || testSpecialReturnRoom == null ||
+                StorybookTransition.IsBusy || !player.isActiveAndEnabled) return false;
+            RestoreTestSpecialReturn();
+            return true;
+        }
+
+        void RestoreTestSpecialReturn()
+        {
+            var temporary = Current;
+            chestResultUntil = 0d;
+            MovePlayerIntoRoom(testSpecialReturnRoom, testSpecialReturnPosition, testReturnBounds);
+            testSpecialReturnRoom = null;
+            temporary.gameObject.SetActive(false);
+        }
+
+        PalaceDungeonRoom TreasureTestTarget() => FindTestRoom(PalaceRoomType.Treasure) ??
+            testSpecialRooms.GetValueOrDefault(PalaceRoomType.Treasure);
+
+        internal bool ResetTestTreasureChest()
+        {
+            var target = TreasureTestTarget();
+            if (target == null || target.TreasureChest == null || treasureChestPrefab == null) return false;
+            target.ResetTreasureChestForTesting(treasureChestPrefab);
+            chestResultUntil = 0d;
+            return true;
+        }
 
         PalaceDungeonRoom FindTestRoom(PalaceRoomType type) =>
             rooms.Find(room => room.Layout.Type == type && !room.Visited) ??
@@ -196,6 +282,8 @@ namespace Storybook
             if (room.Recovery != null)
                 return room.Recovery.transform.position + Vector3.back * .95f;
             if (room.Layout.Type == PalaceRoomType.Merchant) return center;
+            if (room.TreasureChest != null && room.TryTreasureDropPosition(room.TreasureChest.transform,
+                new Vector3(.48f, 0f, -.75f), out var treasureArrival)) return treasureArrival;
 
             foreach (var neighbor in room.Layout.Neighbors)
             {
@@ -214,7 +302,7 @@ namespace Storybook
             catch (Exception error) { Debug.LogException(error, this); }
         });
 
-        void ReplaceTestFloor(int floor, float? recoveryChanceOverride = null, bool requireMerchant = false)
+        void ReplaceTestFloor(int floor)
         {
             RemoveTestMonster();
             if (IsBossFloor)
@@ -229,7 +317,7 @@ namespace Storybook
                 Destroy(bossRoom.gameObject);
                 bossRoom = replacement;
             }
-            ReplaceFloor(floor, recoveryChanceOverride, requireMerchant);
+            ReplaceFloor(floor);
         }
 
         void RememberBossForTesting()

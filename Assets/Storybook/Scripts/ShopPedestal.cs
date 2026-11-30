@@ -14,6 +14,7 @@ namespace Storybook
         public string SoldProductId { get; private set; }
         public bool IsSold => SoldProductId != null;
         internal bool PurchaseInProgress { get; set; }
+        internal event System.Action ProductSold;
 
         SortingGroup sortingGroup;
         SpriteRenderer pedestalArtwork;
@@ -31,6 +32,7 @@ namespace Storybook
             Display = null;
             sold.gameObject.SetActive(false);
             Destroy(sold.gameObject);
+            ProductSold?.Invoke();
         }
 
         void LateUpdate()

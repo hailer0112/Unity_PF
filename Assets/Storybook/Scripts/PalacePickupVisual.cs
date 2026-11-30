@@ -14,16 +14,21 @@ namespace Storybook
         SpriteRenderer aura, beam;
         SpriteRenderer[] sparks;
         Color tint;
+        TreasureRewardDrop? treasureDrop;
+        float effectScale;
         float startedAt, collectedAt;
         bool collecting;
 
-        internal static PalacePickupVisual Create(Transform anchor, Transform icon, Texture2D glow, PalaceChestReward kind)
+        internal static PalacePickupVisual Create(Transform anchor, Transform icon, Texture2D glow,
+            PalaceChestReward kind, TreasureRewardDrop? treasureDrop)
         {
             var visual = new GameObject("Reward effects").AddComponent<PalacePickupVisual>();
             visual.transform.SetParent(anchor, false);
             visual.icon = icon;
             visual.startedAt = Time.time;
             visual.tint = Tint(kind);
+            visual.treasureDrop = treasureDrop;
+            visual.effectScale = treasureDrop?.EffectScale ?? 1f;
             visual.shadow = GroundShadow.Attach(visual.transform, GroundShadow.Style.Pickup, worldAligned: true);
             if (glow != null)
             {
@@ -49,7 +54,7 @@ namespace Storybook
             var renderer = new GameObject(name).AddComponent<SpriteRenderer>();
             renderer.transform.SetParent(transform, false);
             renderer.transform.SetPositionAndRotation(transform.position + offset, rotation);
-            renderer.transform.localScale = new Vector3(size.x, size.y / glowSprite.bounds.size.y, 1f);
+            renderer.transform.localScale = new Vector3(size.x, size.y / glowSprite.bounds.size.y, 1f) * effectScale;
             renderer.sprite = glowSprite;
             renderer.sortingOrder = order;
             renderer.color = color;
@@ -67,16 +72,23 @@ namespace Storybook
                 {
                     float angle = i * Mathf.PI * 2f / sparks.Length;
                     Vector3 offset = new(Mathf.Cos(angle) * .29f, .29f + Mathf.Sin(angle) * .17f, Mathf.Sin(angle) * .14f);
-                    sparks[i].transform.position = transform.position + Vector3.Lerp(Vector3.up * .17f, offset, progress);
+                    sparks[i].transform.position = transform.position + Vector3.Lerp(Vector3.up * .17f, offset, progress) * effectScale;
                     sparks[i].color = Alpha(Color.Lerp(tint, Color.white, .5f), 1f - progress);
                 }
                 return;
             }
 
-            float drop = Mathf.Clamp01(age / DropDuration);
-            float hop = .29f * Mathf.Sin(drop * Mathf.PI);
-            float bob = .036f * Mathf.Sin((age - DropDuration) * 3.7f) * drop;
-            icon.position = transform.position + Vector3.up * (.16f + hop + bob);
+            float duration = treasureDrop?.Duration ?? DropDuration;
+            float drop = Mathf.Clamp01(age / duration);
+            Vector3 hover = transform.position + Vector3.up * .16f;
+            if (treasureDrop is TreasureRewardDrop motion && drop < 1f)
+                icon.position = Vector3.Lerp(motion.Origin, hover, drop) + Vector3.up * (1.32f * drop * (1f - drop));
+            else
+            {
+                float hop = .29f * Mathf.Sin(drop * Mathf.PI);
+                float bob = .036f * Mathf.Sin((age - duration) * 3.7f) * drop;
+                icon.position = hover + Vector3.up * (hop + bob);
+            }
             if (aura == null) return;
 
             aura.color = Alpha(tint, .25f + .08f * Mathf.Sin(age * 3.7f));
@@ -86,7 +98,7 @@ namespace Storybook
                 float angle = i * 2.4f + phase;
                 Vector3 offset = new(Mathf.Cos(angle) * .22f, .055f + phase * (beam != null ? .55f : .30f),
                     Mathf.Sin(angle) * .15f);
-                sparks[i].transform.position = transform.position + offset;
+                sparks[i].transform.position = transform.position + offset * effectScale;
                 sparks[i].color = Alpha(tint, .7f * Mathf.Sin(phase * Mathf.PI));
             }
         }
@@ -96,7 +108,7 @@ namespace Storybook
             if (shadow != null) shadow.gameObject.SetActive(false);
             if (prefab != null)
             {
-                PlaySparkBurst(prefab, icon.position, transform.parent.parent, tint);
+                PlaySparkBurst(prefab, icon.position, transform.parent.parent, tint, effectScale);
                 return;
             }
             if (glowSprite == null) return;
@@ -116,12 +128,18 @@ namespace Storybook
             _ => new Color(.77f, .61f, 1f)
         };
 
-        internal static void PlaySparkBurst(ParticleSystem prefab, Vector3 position, Transform parent, Color tint)
+        internal static void PlaySparkBurst(ParticleSystem prefab, Vector3 position, Transform parent, Color tint,
+            float effectScale = 1f)
         {
             if (prefab == null) return;
             var burst = Instantiate(prefab, position, Quaternion.identity, parent);
             var main = burst.main;
             main.startColor = Color.Lerp(tint, Color.white, .3f);
+            if (effectScale != 1f)
+            {
+                main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+                burst.transform.localScale *= effectScale;
+            }
             burst.Play();
         }
 

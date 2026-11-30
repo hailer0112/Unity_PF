@@ -36,6 +36,21 @@ namespace Storybook
         internal float PurchaseFeedbackDuration => Mathf.Max(.1f, purchaseFeedbackDuration);
         internal AudioClip PurchaseSound => purchaseSound;
         bool initialized, relicsInitialized;
+        internal event System.Action StockChanged;
+        internal bool AllProductsSold
+        {
+            get
+            {
+                bool hasSoldProduct = false;
+                foreach (var pedestal in pedestals)
+                {
+                    if (pedestal == null) continue;
+                    if (pedestal.IsSold) hasSoldProduct = true;
+                    else if (pedestal.Display != null) return false;
+                }
+                return hasSoldProduct;
+            }
+        }
 
         internal ShopPedestal FindNearestOffer(Vector3 position)
         {
@@ -64,12 +79,14 @@ namespace Storybook
                 Vector3 offset = offsetFromMerchant + Vector3.right * ((slot - (SlotCount - 1) * .5f) * spacing);
                 var pedestal = Instantiate(pedestalPrefab, merchant.TransformPoint(offset), merchant.rotation, transform);
                 pedestal.SetSlot(slot);
+                pedestal.ProductSold += NotifyStockChanged;
                 pedestals[slot] = pedestal;
                 if (slot >= FirstRelicSlot) continue;
                 var product = PickProduct(slot, random);
                 if (product != null)
                     ShopProductDisplay.Show(pedestal, product, floatAmplitude, floatPeriod, minimumClearance);
             }
+            NotifyStockChanged();
         }
 
         internal void InitializeRelics(int floorSeed, int roomId, IEnumerable<FairyTaleRelic> catalog,
@@ -92,7 +109,10 @@ namespace Storybook
                 relicProducts.Add(product);
                 ShopProductDisplay.Show(pedestals[slot], product, floatAmplitude, floatPeriod, minimumClearance);
             }
+            NotifyStockChanged();
         }
+
+        void NotifyStockChanged() => StockChanged?.Invoke();
 
         void OnDestroy()
         {

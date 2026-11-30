@@ -23,6 +23,7 @@ namespace Storybook
         float waterFlow = 1f;
         MaterialPropertyBlock fountainProperties;
         public bool Used { get; private set; }
+        internal event System.Action WaterUsed;
 
         internal void Initialize(PalaceDungeonRoom owner, PlayerHealth player, float healingFraction)
         {
@@ -60,6 +61,7 @@ namespace Storybook
                 UpdateRipple(0f);
                 ripple.enabled = true;
             }
+            WaterUsed?.Invoke();
             return true;
         }
 

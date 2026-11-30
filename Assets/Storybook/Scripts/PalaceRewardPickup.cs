@@ -2,12 +2,29 @@ using UnityEngine;
 
 namespace Storybook
 {
+    internal readonly struct TreasureRewardDrop
+    {
+        internal readonly Vector3 Origin;
+        internal readonly float Duration, EffectScale;
+        internal readonly AudioClip CollectionSound;
+
+        internal TreasureRewardDrop(Vector3 origin, float duration, float effectScale, AudioClip collectionSound)
+        {
+            Origin = origin;
+            Duration = duration;
+            EffectScale = effectScale;
+            CollectionSound = collectionSound;
+        }
+    }
+
     public sealed class PalaceRewardPickup : MonoBehaviour
     {
         PalaceChestLoot loot;
         Sprite runtimeSprite;
         PalacePickupVisual effects;
         ParticleSystem pickupSparks;
+        TreasureRewardDrop? treasureDrop;
+        float collectableAt;
         bool collected;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -20,6 +37,11 @@ namespace Storybook
         string BlockReason(FairyTaleRelicInventory relics)
         {
             if (loot.Kind != PalaceChestReward.Relic) return null;
+            if (treasureDrop.HasValue)
+            {
+                if (relics.Contains(loot.Relic.Id)) return "이미 보유 중인 유물입니다.";
+                if (relics.IsFull) return "더 이상 유물을 보유할 수 없습니다.";
+            }
             if (relics.IsFull) return FairyTaleRelicInventory.FullPrompt;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (rejectOwnedRelic && relics.Contains(loot.Relic.Id)) return "이미 보유한 유물입니다.";
@@ -28,7 +50,8 @@ namespace Storybook
         }
 
         internal static PalaceRewardPickup Spawn(Transform parent, Vector3 position, Quaternion rotation,
-            PalaceChestLoot loot, Sprite sprite, Texture2D glow, ParticleSystem pickupSparks, bool ownsSprite)
+            PalaceChestLoot loot, Sprite sprite, Texture2D glow, ParticleSystem pickupSparks, bool ownsSprite,
+            TreasureRewardDrop? treasureDrop = null)
         {
             var root = new GameObject("Chest reward pickup");
             root.transform.SetParent(parent, false);
@@ -44,27 +67,47 @@ namespace Storybook
             var pickup = root.AddComponent<PalaceRewardPickup>();
             pickup.loot = loot;
             pickup.pickupSparks = pickupSparks;
+            pickup.treasureDrop = treasureDrop;
+            pickup.collectableAt = Time.time + (treasureDrop?.Duration ?? 0f);
             if (ownsSprite) pickup.runtimeSprite = sprite;
-            pickup.effects = PalacePickupVisual.Create(root.transform, icon.transform, glow, loot.Kind);
+            pickup.effects = PalacePickupVisual.Create(root.transform, icon.transform, glow, loot.Kind, treasureDrop);
             return pickup;
         }
 
         internal bool CanCollect(Vector3 playerPosition)
-            => !collected && IsNear(playerPosition, transform.position, .8f);
+            => !collected && Time.time >= collectableAt && IsNear(playerPosition, transform.position, .8f);
 
         internal bool TryCollect(Vector3 playerPosition, PlayerHealth health, HongGildong player,
             PalaceChestRewards rewards, out string result)
         {
             result = null;
-            if (!CanCollect(playerPosition) || BlockReason(health.Relics) != null) return false;
-            collected = true;
-            if (!rewards.TryGrantLoot(loot, health, player, out result))
+            if (!CanCollect(playerPosition)) return false;
+            string blocked = BlockReason(health.Relics);
+            if (blocked != null)
             {
-                collected = false;
+                if (treasureDrop.HasValue) result = blocked;
                 return false;
             }
+            collected = true;
+            bool granted = false;
+            try
+            {
+                if (treasureDrop.HasValue && loot.Kind == PalaceChestReward.Relic)
+                {
+                    granted = health.Relics.TryAcquire(loot.Relic);
+                    if (granted) result = $"동화 유물 획득: {loot.Relic.DisplayName}";
+                }
+                else granted = rewards.TryGrantLoot(loot, health, player, out result);
+            }
+            finally
+            {
+                if (!granted) collected = false;
+            }
+            if (!granted) return false;
 
             effects.PlayCollection(pickupSparks);
+            if (treasureDrop?.CollectionSound is AudioClip sound)
+                AudioSource.PlayClipAtPoint(sound, transform.position, .65f);
             Destroy(gameObject);
             return true;
         }

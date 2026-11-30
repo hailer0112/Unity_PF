@@ -25,6 +25,7 @@ namespace Storybook
         PlayerHealth health;
         GameObject menu, eventSystem;
         Text readout, status, invulnerabilityLabel;
+        Button treasureReset, temporaryReturn;
         Font font;
         float previousTimeScale;
         bool toggleHeld;
@@ -92,6 +93,8 @@ namespace Storybook
                 $"MP {player.CurrentMP:0.#}/{player.MaxMP:0.#}    이야기 파편 {health.StoryFragments:N0}";
             invulnerabilityLabel.text = health.TestInvulnerable ? "무적 모드 끄기" : "무적 모드 켜기";
             foreach (Button button in summonButtons) button.interactable = dungeon.CanSpawnTestMonster;
+            treasureReset.interactable = dungeon.CanResetTestTreasureChest;
+            temporaryReturn.interactable = dungeon.InTestSpecialRoom;
         }
 
         void Run(Action action, string success)
@@ -105,15 +108,22 @@ namespace Storybook
             catch (Exception error) { ReportError(error); }
         }
 
-        void Travel(Func<bool> travel)
+        void Travel(Func<bool> travel, string unavailable = "지금은 구역을 이동할 수 없습니다.")
         {
             try
             {
-                if (!travel()) throw new InvalidOperationException("The player cannot start a dungeon transition.");
+                if (!travel())
+                {
+                    status.text = unavailable;
+                    return;
+                }
                 Close();
             }
             catch (Exception error) { ReportError(error); }
         }
+
+        void TravelToRoom(PalaceRoomType type) =>
+            Travel(() => dungeon.TestRoom(type), "현재 구역에 해당 방이 없거나 전투가 진행 중입니다.");
 
         void Summon(TestMonsterKind kind)
         {
@@ -162,22 +172,30 @@ namespace Storybook
             readout = Label(panel, "", 24, 60, 700, 28, 16, Ink);
 
             Label(panel, "방 이동", 24, 96, 340, 23, 17, Accent);
-            AddButton(panel, "일반 전투방", 24, 124, 162, () => Travel(() => dungeon.TestRoom(PalaceRoomType.Combat)));
-            AddButton(panel, "회복방", 194, 124, 162, () => Travel(() => dungeon.TestRoom(PalaceRoomType.Recovery)));
-            AddButton(panel, "용왕 보스방", 24, 163, 162, () => Travel(() => dungeon.TestRoom(PalaceRoomType.Boss)));
-            AddButton(panel, "상인방", 194, 163, 162, () => Travel(() => dungeon.TestRoom(PalaceRoomType.Merchant)));
-            AddButton(panel, "보물방 · 미구현", 24, 202, 162);
-            AddButton(panel, "시련방 · 미구현", 194, 202, 162);
+            AddButton(panel, "일반 전투방", 24, 124, 162, () => TravelToRoom(PalaceRoomType.Combat));
+            AddButton(panel, "회복방", 194, 124, 162, () => TravelToRoom(PalaceRoomType.Recovery));
+            AddButton(panel, "용왕 보스방", 24, 163, 162, () => TravelToRoom(PalaceRoomType.Boss));
+            AddButton(panel, "상인방", 194, 163, 162, () => TravelToRoom(PalaceRoomType.Merchant));
+            AddButton(panel, "보물방 이동", 24, 202, 162,
+                () => Travel(() => dungeon.TestRoom(PalaceRoomType.Treasure), "보물방 또는 황금 상자 설정을 확인하세요."));
+            AddButton(panel, "시련방 이동", 194, 202, 162,
+                () => Travel(() => dungeon.TestRoom(PalaceRoomType.Trial), "시련방 설정을 확인하세요."));
+            treasureReset = AddButton(panel, "보물방 초기화", 24, 239, 162, () =>
+                status.text = dungeon.ResetTestTreasureChest()
+                    ? "황금 상자를 초기화했습니다. 보유 유물과 이야기 파편은 유지됩니다."
+                    : "먼저 보물방을 생성하세요.");
+            temporaryReturn = AddButton(panel, "기존 던전 복귀", 194, 239, 162,
+                () => Travel(dungeon.ReturnFromTestSpecialRoom));
 
-            Label(panel, "구역 생성", 24, 255, 340, 23, 17, Accent);
+            Label(panel, "구역 생성", 24, 277, 340, 23, 17, Accent);
             for (int floor = 1; floor <= 4; floor++)
             {
                 int target = floor;
                 AddButton(panel, floor == 4 ? "용왕 보스 구역" : $"일반 {floor}구역",
-                    24 + ((floor - 1) % 2) * 170, 284 + ((floor - 1) / 2) * 39, 162,
+                    24 + ((floor - 1) % 2) * 170, 303 + ((floor - 1) / 2) * 39, 162,
                     () => Travel(() => dungeon.TestFloor(target)));
             }
-            Label(panel, "구역을 생성하면 기존 방과 웨이브가 초기화됩니다.", 24, 369, 347, 25, 13, Muted);
+            Label(panel, "구역을 생성하면 기존 방과 웨이브가 초기화됩니다.", 24, 383, 347, 25, 13, Muted);
 
             Label(panel, "플레이어", 394, 96, 340, 23, 17, Accent);
             AddButton(panel, "HP 전량 회복", 394, 124, 162, () => Run(() => health.TryHeal(health.MaxHP), "HP를 최대치로 채웠습니다."));

@@ -15,11 +15,29 @@ namespace Storybook
         public PalaceDungeonGraph.Room Layout { get; private set; }
         public bool Visited { get; private set; }
         public bool Cleared { get; private set; }
-        public bool InCombat => Visited && !Cleared && (Layout?.Type == PalaceRoomType.Combat || encounter != null);
+        public bool InCombat => Visited && !Cleared &&
+            (Layout?.Type == PalaceRoomType.Combat || Layout?.Type == PalaceRoomType.Boss && encounter != null);
         public bool RewardUsed => recovery != null && recovery.Used;
         public int LivingEnemies { get; private set; }
         public Bounds EntryBounds => entryArea != null ? entryArea.bounds : default;
         internal PalaceRecovery Recovery => recovery;
+        ShopPedestalRow shop;
+        internal event System.Action<PalaceDungeonRoom> ServiceChanged;
+        internal bool ServiceCompleted => Layout.Type switch
+        {
+            PalaceRoomType.Treasure => TreasureChest != null && TreasureChest.Looted,
+            PalaceRoomType.Merchant => shop != null && shop.AllProductsSold,
+            PalaceRoomType.Recovery => RewardUsed,
+            _ => false
+        };
+        internal bool IsEmptySpecialRoomTemplate => entryArea != null && entryArea.enabled && encounter == null &&
+            GetComponentInChildren<PalaceRecovery>(true) == null &&
+            GetComponentInChildren<ShopPedestalRow>(true) == null &&
+            GetComponentInChildren<MonsterHealth>(true) == null &&
+            GetComponentInChildren<PalaceRewardChest>(true) == null;
+        public Transform TreasureChestAnchor { get; private set; }
+        public Transform TrialAltarAnchor { get; private set; }
+        internal TreasureChestController TreasureChest { get; private set; }
         internal PalaceRewardChest RewardChest { get; private set; }
         public bool IsLinked(int side) => side >= 0 && side < doorways.Length && doorways[side] != null && doorways[side].activeSelf;
         public bool IsSealed(int side) => side >= 0 && side < gates.Length && gates[side] != null && gates[side].activeSelf;
@@ -35,8 +53,11 @@ namespace Storybook
             Layout = layout;
             player = hero;
             rewardChestPrefab = chestPrefab;
-            if (layout.Type == PalaceRoomType.Merchant && TryGetComponent(out ShopPedestalRow shop))
+            if (layout.Type == PalaceRoomType.Merchant && TryGetComponent(out shop))
+            {
+                shop.StockChanged += NotifyServiceChanged;
                 shop.Initialize(seed, layout.Id);
+            }
             for (int side = 0; side < gates.Length; side++)
             {
                 Vector2Int direction = PalaceDungeon.Direction(side);
@@ -59,13 +80,55 @@ namespace Storybook
                 else
                     Debug.LogError($"[PalaceDungeonRoom] {name} (seed {seed}): {error}. Combat cannot start.", this);
             }
-            else if (encounter != null)
+            else if (layout.Type == PalaceRoomType.Boss && encounter != null)
                 enemies.AddRange(encounter.GetComponentsInChildren<MonsterHealth>(true));
             LivingEnemies = enemies.Count;
-            if (recovery != null) recovery.Initialize(this, hero, healingFraction);
+            if (recovery != null)
+            {
+                recovery.Initialize(this, hero, healingFraction);
+                recovery.WaterUsed += NotifyServiceChanged;
+            }
         }
 
         internal Vector3 DoorwayCenter(int side) => doorways[side].transform.position;
+
+        internal void CreateTreasureAnchor(Vector3 localOffset, TreasureChestController chestPrefab)
+        {
+            TreasureChestAnchor = CreateRoomAnchor("TreasureChestAnchor", localOffset);
+            if (chestPrefab != null) CreateTreasureChest(chestPrefab);
+        }
+
+        internal void CreateTrialAnchor() =>
+            TrialAltarAnchor = CreateRoomAnchor("TrialAltarAnchor", Vector3.zero);
+
+        Transform CreateRoomAnchor(string anchorName, Vector3 localOffset)
+        {
+            Vector3 center = EntryBounds.center;
+            center.y = transform.position.y;
+            var anchor = new GameObject(anchorName).transform;
+            anchor.SetParent(transform, false);
+            anchor.localPosition = transform.InverseTransformPoint(center) + localOffset;
+            return anchor;
+        }
+
+        void CreateTreasureChest(TreasureChestController chestPrefab)
+        {
+            TreasureChest = Instantiate(chestPrefab, TreasureChestAnchor, false);
+            TreasureChest.LootCollected += NotifyServiceChanged;
+            NotifyServiceChanged();
+        }
+
+        void NotifyServiceChanged() => ServiceChanged?.Invoke(this);
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal void ResetTreasureChestForTesting(TreasureChestController chestPrefab)
+        {
+            TreasureChest.LootCollected -= NotifyServiceChanged;
+            TreasureChest.gameObject.SetActive(false);
+            Destroy(TreasureChest.gameObject);
+            CreateTreasureChest(chestPrefab);
+        }
+#endif
 
         internal bool EnsureRewardChest()
         {
@@ -106,6 +169,42 @@ namespace Storybook
 
         internal bool TryRewardDropPosition(Vector3 approach, out Vector3 position)
             => TryRewardDropPosition(RewardChest.transform.position, approach, out position);
+
+        internal bool TryTreasureDropPosition(Transform chest, Vector3 offset, out Vector3 position)
+        {
+            Physics.SyncTransforms();
+            Vector3 center = chest.position;
+            center.y = transform.position.y;
+            Vector3 direction = Vector3.ProjectOnPlane(chest.TransformDirection(offset), Vector3.up);
+            float distance = Mathf.Max(.65f, direction.magnitude);
+            direction = direction.sqrMagnitude > 0f ? direction.normalized : Vector3.back;
+            Bounds bounds = EntryBounds;
+
+            for (int ring = 0; ring < 4; ring++)
+            for (int side = 0; side < 8; side++)
+            {
+                float angle = (side + 1) / 2 * (side % 2 == 1 ? 45f : -45f);
+                Vector3 offsetDirection = Quaternion.Euler(0f, angle, 0f) * direction;
+                Vector3 candidate = center + offsetDirection * (distance + ring * .4f);
+                if (!ChestPositionFree(candidate, bounds, .22f, ignorePlayer: true)) continue;
+
+                // Treat walls and props between the chest and the landing tile as obstructions.
+                var hits = Physics.SphereCastAll(center + Vector3.up * .24f, .16f, offsetDirection,
+                    Vector3.Distance(center, candidate), ~0, QueryTriggerInteraction.Ignore);
+                bool blocked = false;
+                foreach (var hit in hits)
+                    if (!hit.collider.transform.IsChildOf(chest) && hit.collider.GetComponentInParent<PlayerHealth>() == null)
+                    {
+                        blocked = true;
+                        break;
+                    }
+                if (blocked) continue;
+                position = candidate;
+                return true;
+            }
+            position = default;
+            return false;
+        }
 
         internal bool TryRewardDropPosition(Vector3 center, Vector3 approach, out Vector3 position,
             System.Predicate<Vector3> canPlace = null)
@@ -215,6 +314,9 @@ namespace Storybook
 
         void OnDestroy()
         {
+            if (TreasureChest != null) TreasureChest.LootCollected -= NotifyServiceChanged;
+            if (shop != null) shop.StockChanged -= NotifyServiceChanged;
+            if (recovery != null) recovery.WaterUsed -= NotifyServiceChanged;
             waves?.Dispose();
             foreach (MonsterHealth enemy in enemies)
             {

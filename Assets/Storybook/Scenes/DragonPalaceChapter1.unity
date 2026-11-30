@@ -1113,8 +1113,6 @@ MonoBehaviour:
   player: {fileID: 251033138}
   followCamera: {fileID: 1728389240}
   startRoom: {fileID: 1422590092772001318, guid: 1615f5699babb8a4d81e18ee84552961, type: 3}
-  recoveryRoom: {fileID: 1522308412088220116, guid: f73a88e75a60b214db483896f5e04e03, type: 3}
-  merchantRoom: {fileID: 7941212599607424649, guid: 6c026c9c2713b6c42a3f307b79ceb742, type: 3}
   bossRoom: {fileID: 1111066365603640003}
   bossHud: {fileID: 1115423036}
   combatRooms:
@@ -1128,6 +1126,7 @@ MonoBehaviour:
   northSouthPassageLength: 5
   floorPortalEffect: {fileID: 6718917004043220981, guid: 283f007796255d54dab764b891c5d905, type: 3}
   rewardChestPrefab: {fileID: 2055102311959635374, guid: 2b19ca07fc71d13b735b602c683c5217, type: 3}
+  treasureChestPrefab: {fileID: 2055102311959635374, guid: 42cfcba8f7264886a18ad2ee5cf884ed, type: 3}
   chestRewards:
     fragmentsWeight: 60
     healthWeight: 20
@@ -1159,10 +1158,41 @@ MonoBehaviour:
     warningMaterial: {fileID: 2100000, guid: 668b472f33dc16c4c9d60cff91cf6327, type: 2}
   minimumCombatRooms: 5
   maximumCombatRooms: 7
-  recoveryChance: 0.5
   recoveryAmount: 0.4
-  merchantChance: 0.35
-  maximumMerchantRooms: 1
+  specialRooms:
+    minimum: 1
+    maximum: 3
+    entries:
+    - type: 2
+      active: 1
+      weight: 1
+      prefab: {fileID: 1522308412088220116, guid: f73a88e75a60b214db483896f5e04e03, type: 3}
+    - type: 6
+      active: 1
+      weight: 1
+      prefab: {fileID: 7941212599607424649, guid: 6c026c9c2713b6c42a3f307b79ceb742, type: 3}
+    - type: 7
+      active: 1
+      weight: 1
+      prefab: {fileID: 1422590092772001318, guid: 1615f5699babb8a4d81e18ee84552961, type: 3}
+    - type: 8
+      active: 1
+      weight: 1
+      prefab: {fileID: 1422590092772001318, guid: 1615f5699babb8a4d81e18ee84552961, type: 3}
+  treasureChestAnchorOffset: {x: 0, y: 0, z: 0}
+  minimapIcons:
+    entries:
+    - type: 7
+      sprite: {fileID: 21300000, guid: e3e7102c9637446bbbc649963a422b8b, type: 3}
+    - type: 6
+      sprite: {fileID: 21300000, guid: 2524601000fe44958d0c6956e9bab55d, type: 3}
+    - type: 2
+      sprite: {fileID: 21300000, guid: b0aaeae29b74404f8fc973931b7a9d00, type: 3}
+    size: 0.78
+    offset: {x: 0, y: 0}
+    completedBrightness: 0.78
+    completedTint: {r: 1, g: 1, b: 1, a: 1}
+    shader: {fileID: 4800000, guid: 6ffc1870707748b49e2f6ca1abcb6525, type: 3}
   useFixedSeed: 0
   fixedSeed: 42
 --- !u!4 &1712308460

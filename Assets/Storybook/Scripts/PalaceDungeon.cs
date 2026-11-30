@@ -15,7 +15,7 @@ namespace Storybook
 
         [SerializeField] HongGildong player;
         [SerializeField] ClearingCamera followCamera;
-        [SerializeField] PalaceDungeonRoom startRoom, recoveryRoom, merchantRoom, bossRoom;
+        [SerializeField] PalaceDungeonRoom startRoom, bossRoom;
         [SerializeField] DragonKingBossHud bossHud;
         [SerializeField] PalaceDungeonRoom[] combatRooms = new PalaceDungeonRoom[2];
         [SerializeField] GameObject passage;
@@ -25,21 +25,23 @@ namespace Storybook
         float northSouthPassageLength = 5f;
         [SerializeField] GameObject floorPortalEffect;
         [SerializeField] PalaceRewardChest rewardChestPrefab;
+        [SerializeField] TreasureChestController treasureChestPrefab;
         [SerializeField] PalaceChestRewards chestRewards = new();
         [SerializeField] PalaceRoomWaves.Settings encounterWaves = new();
         [SerializeField, Min(3)] int minimumCombatRooms = 5;
         [SerializeField, Min(3)] int maximumCombatRooms = 7;
-        [SerializeField, Range(0f, 1f)] float recoveryChance = .5f;
         [SerializeField, Range(.01f, 1f)] float recoveryAmount = .4f;
-        [SerializeField, Range(0f, 1f), Tooltip("Chance for each merchant room slot on a regular floor.")]
-        float merchantChance = .35f;
-        [SerializeField, Range(0, 3)] int maximumMerchantRooms = 1;
+        [SerializeField] PalaceSpecialRooms specialRooms = new();
+        [SerializeField, Tooltip("TreasureChestAnchor offset from the center of the room, in local space.")]
+        Vector3 treasureChestAnchorOffset;
+        [SerializeField] PalaceMinimapIcons minimapIcons = new();
         [SerializeField] bool useFixedSeed;
         [SerializeField] int fixedSeed = 42;
 
         readonly List<PalaceDungeonRoom> rooms = new();
         readonly HashSet<string> floorLayouts = new();
         readonly System.Random chestRandom = new();
+        readonly System.Random treasureRandom = new();
         PalaceDungeonMinimap minimap;
         ShopPresentation shopPresentation;
         PlayerHealth health;
@@ -61,8 +63,13 @@ namespace Storybook
             get
             {
                 if (!CanUseChest()) return null;
-                var chest = Current.RewardChest;
                 Vector3 position = player.transform.position;
+                var treasure = Current.TreasureChest;
+                var treasurePickup = treasure != null ? treasure.PickupInRange(position) : null;
+                if (treasurePickup != null) return treasurePickup.Prompt(health.Relics);
+                if (treasure != null && treasure.CanOpen(position))
+                    return "F - 보물 상자 열기";
+                var chest = Current.RewardChest;
                 var pickup = FindPickup(chest, position);
                 if (pickup != null) return pickup.Prompt(health.Relics);
                 return chest != null && chest.CanOpen(position) ? "F - 보상 상자 열기" : null;
@@ -70,12 +77,19 @@ namespace Storybook
         }
         internal string ChestResult => Time.unscaledTimeAsDouble < chestResultUntil ? chestResult : null;
         internal bool ShopClaimsInteraction => shopPresentation != null && shopPresentation.HasOfferInRange;
+        internal PalaceMinimapIcons MinimapIcons => minimapIcons;
         string chestResult;
         double chestResultUntil;
 
         internal static Vector2Int Direction(int side) => Directions[side];
 
         void Awake() => bossRoom.gameObject.SetActive(false);
+
+        void OnValidate()
+        {
+            string error = specialRooms?.ConfigurationError(checkPrefabContents: false);
+            if (error != null) Debug.LogWarning(error, this);
+        }
 
         void Start()
         {
@@ -91,7 +105,7 @@ namespace Storybook
 #endif
         }
 
-        void GenerateFloor(float? recoveryChanceOverride = null, bool requireMerchant = false)
+        void GenerateFloor()
         {
             Seed = unchecked(runSeed + (Floor - 1) * 486187739);
             if (IsBossFloor)
@@ -100,13 +114,13 @@ namespace Storybook
                 return;
             }
 
-            float shopChance = merchantRoom == null ? 0f : requireMerchant ? 1f : merchantChance;
-            int shopLimit = requireMerchant ? 1 : Mathf.Clamp(maximumMerchantRooms, 0, 3);
-            for (int attempt = 0; ; attempt++)
+            var selected = PalaceDungeonGraph.SelectSpecialRooms(Seed, specialRooms);
+            const int maximumLayoutAttempts = 9;
+            for (int attempt = 1; attempt <= maximumLayoutAttempts; attempt++)
             {
                 Layout = PalaceDungeonGraph.GenerateFloor(Seed, minimumCombatRooms, maximumCombatRooms,
-                    recoveryChanceOverride ?? recoveryChance, combatRooms.Length, shopChance, shopLimit);
-                if (floorLayouts.Add(Signature(Layout)) || attempt >= 8) break;
+                    combatRooms.Length, selected);
+                if (floorLayouts.Add(Signature(Layout)) || attempt == maximumLayoutAttempts) break;
                 Seed = unchecked(Seed + 1);
             }
 
@@ -123,9 +137,8 @@ namespace Storybook
                     PalaceDungeonRoom prefab = node.Type switch
                     {
                         PalaceRoomType.Combat => combatRooms[node.Template],
-                        PalaceRoomType.Recovery => recoveryRoom,
-                        PalaceRoomType.Merchant => merchantRoom,
-                        _ => startRoom
+                        PalaceRoomType.Start or PalaceRoomType.Portal => startRoom,
+                        _ => specialRooms.PrefabFor(node.Type)
                     };
                     Vector3 position = origin + new Vector3(node.Grid.x * gridSpacing.x, 0f, node.Grid.y * gridSpacing.y);
                     AddRoom(prefab, node, position);
@@ -181,19 +194,40 @@ namespace Storybook
 
         PalaceDungeonRoom AddRoom(PalaceDungeonRoom prefab, PalaceDungeonGraph.Room node, Vector3 position)
         {
+            var room = CreateRoom(prefab, node, position);
+            rooms.Add(room);
+            return room;
+        }
+
+        PalaceDungeonRoom CreateRoom(PalaceDungeonRoom prefab, PalaceDungeonGraph.Room node, Vector3 position)
+        {
             PalaceDungeonRoom room = Instantiate(prefab, position, Quaternion.identity, floorRoot);
             room.name = $"{node.Id:00} {node.Type} ({node.Grid.x}, {node.Grid.y})";
-            rooms.Add(room);
             room.Initialize(node, health, recoveryAmount, encounterWaves, Seed, rewardChestPrefab);
+            if (node.Type == PalaceRoomType.Treasure)
+                room.CreateTreasureAnchor(treasureChestAnchorOffset, treasureChestPrefab);
+            else if (node.Type == PalaceRoomType.Trial) room.CreateTrialAnchor();
             return room;
         }
 
         void PlacePlayer(PalaceDungeonRoom room, Vector3 position, Bounds bounds)
         {
-            player.PlaceInDungeon(position, Rect.MinMaxRect(bounds.min.x, bounds.min.z, bounds.max.x, bounds.max.z));
+            Rect movementBounds = ToMovementBounds(bounds);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            testReturnBounds = movementBounds;
+#endif
+            MovePlayerIntoRoom(room, position, movementBounds);
+            minimap.Initialize(this, health);
+        }
+
+        static Rect ToMovementBounds(Bounds bounds) =>
+            Rect.MinMaxRect(bounds.min.x, bounds.min.z, bounds.max.x, bounds.max.z);
+
+        void MovePlayerIntoRoom(PalaceDungeonRoom room, Vector3 position, Rect bounds)
+        {
+            player.PlaceInDungeon(position, bounds);
             Physics.SyncTransforms();
             Enter(room, true);
-            minimap.Initialize(this, health);
         }
 
         void CreatePortal()
@@ -248,8 +282,20 @@ namespace Storybook
             }
             if (CanUsePortal())
                 StorybookTransition.TryBeginFloor(player, IntensifyPortal, AdvanceFloor);
-            else
+            else if (!TryInteractWithTreasureChest())
                 TryInteractWithChest();
+        }
+
+        bool TryInteractWithTreasureChest()
+        {
+            var chest = Current?.TreasureChest;
+            if (chest == null || !CanUseChest()) return false;
+            Vector3 position = player.transform.position;
+            if (!chest.TryCollect(position, health, player, chestRewards, out string result) &&
+                !chest.TryOpen(position, Current, rewardChestPrefab, health.Relics, chestRewards.RegisteredRelics(),
+                    treasureRandom, out result)) return false;
+            if (result != null) ShowChestReward(result);
+            return true;
         }
 
         bool CanUseChest()
@@ -314,7 +360,7 @@ namespace Storybook
 
         void AdvanceFloor() => ReplaceFloor(Floor + 1);
 
-        void ReplaceFloor(int floor, float? recoveryChanceOverride = null, bool requireMerchant = false)
+        void ReplaceFloor(int floor)
         {
             player.CancelCurseDashForRoomChange();
             shopPresentation.SetShop(null);
@@ -323,12 +369,16 @@ namespace Storybook
             portalRoom = null;
             portalRange = null;
             portalVisual = null;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            testSpecialRooms.Clear();
+            testSpecialReturnRoom = null;
+#endif
             floorRoot.gameObject.SetActive(false);
             Destroy(floorRoot.gameObject);
             floorRoot = null;
             rooms.Clear();
             Floor = floor;
-            GenerateFloor(recoveryChanceOverride, requireMerchant);
+            GenerateFloor();
         }
 
         void Connect(PalaceDungeonRoom a, PalaceDungeonRoom b)
@@ -368,7 +418,8 @@ namespace Storybook
                 if (Current?.Layout.Type == PalaceRoomType.Merchant) chestResultUntil = 0d;
                 player.CancelCurseDashForRoomChange();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-                RemoveTestMonster();
+                if (!InTestSpecialRoom && !IsTemporaryTestRoom(room))
+                    RemoveTestMonster();
 #endif
             }
             Current = room;
@@ -385,13 +436,16 @@ namespace Storybook
         {
             var nodes = new List<string>();
             foreach (var room in layout.Rooms)
+            {
+                if (PalaceSpecialRooms.IsSpecial(room.Type)) continue;
                 foreach (var neighbor in room.Neighbors)
-                    if (neighbor.Id > room.Id && room.Type != PalaceRoomType.Merchant && neighbor.Type != PalaceRoomType.Merchant)
+                    if (neighbor.Id > room.Id && !PalaceSpecialRooms.IsSpecial(neighbor.Type))
                     {
                         string a = $"{room.Grid}/{room.Type}";
                         string b = $"{neighbor.Grid}/{neighbor.Type}";
                         nodes.Add(string.CompareOrdinal(a, b) < 0 ? a + b : b + a);
                     }
+            }
             nodes.Sort(StringComparer.Ordinal);
             return string.Join("|", nodes);
         }

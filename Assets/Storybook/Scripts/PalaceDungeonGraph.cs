@@ -5,7 +5,7 @@ using Random = System.Random;
 
 namespace Storybook
 {
-    public enum PalaceRoomType { Start, Combat, Recovery, Boss, Portal = 5, Merchant }
+    public enum PalaceRoomType { Start, Combat, Recovery, Boss, Portal = 5, Merchant, Treasure, Trial }
 
     public sealed class PalaceDungeonGraph
     {
@@ -28,6 +28,7 @@ namespace Storybook
         }
 
         const int MinimumPortalDepth = 3;
+        const int ExistingSpecialRoomSlots = 2; // The previous floor allowed one recovery room and one shop.
         static readonly Vector2Int[] Directions = { Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left };
         public IReadOnlyList<Room> Rooms => rooms;
         public Room Start => rooms[0];
@@ -67,38 +68,35 @@ namespace Storybook
             return fallback;
         }
 
-        internal static PalaceDungeonGraph GenerateFloor(int seed, int minCombat, int maxCombat, float recoveryChance,
-            int templateCount, float merchantChance = 0f, int maximumMerchantRooms = 0)
+        internal static IReadOnlyList<PalaceRoomType> SelectSpecialRooms(int seed, PalaceSpecialRooms settings) =>
+            settings.Select(SeededRandom(seed ^ 0x53504543));
+
+        internal static PalaceDungeonGraph GenerateFloor(int seed, int minCombat, int maxCombat, int templateCount,
+            IReadOnlyList<PalaceRoomType> specials)
         {
             Random random = SeededRandom(seed);
-            int combat = CombatCount(random, Mathf.Max(3, minCombat), maxCombat);
+            int minimum = Mathf.Clamp(minCombat, 3, 20);
+            int combat = CombatCount(random, minimum, maxCombat);
+            combat = Mathf.Max(minimum, combat - Mathf.Max(0, specials.Count - ExistingSpecialRoomSlots));
             templateCount = Mathf.Max(1, templateCount);
-            bool recovery = random.NextDouble() < Mathf.Clamp01(recoveryChance);
 
             for (int attempt = 0; attempt < 16; attempt++)
             {
-                var graph = BuildFloor(random, combat, recovery, templateCount, reserveRouteFirst: false);
-                if (graph.IsCompleteFloor(combat, recovery))
-                {
-                    graph.AddMerchants(seed, merchantChance, maximumMerchantRooms);
-                    return graph;
-                }
+                var graph = BuildFloor(random, combat, templateCount, reserveRouteFirst: false);
+                if (graph.TryCompleteFloor(random, combat, specials)) return graph;
             }
 
             // Reserve the guaranteed three-passage route before adding branches.
-            var fallback = BuildFloor(random, combat, recovery, templateCount, reserveRouteFirst: true);
-            if (!fallback.IsCompleteFloor(combat, recovery))
+            var fallback = BuildFloor(random, combat, templateCount, reserveRouteFirst: true);
+            if (!fallback.TryCompleteFloor(random, combat, specials))
                 throw new InvalidOperationException($"Palace floor seed {seed} generated {fallback.Rooms.Count} of " +
-                    $"{combat + 2 + (recovery ? 1 : 0)} rooms. Actual: {fallback.RoomCounts()}.");
-            fallback.AddMerchants(seed, merchantChance, maximumMerchantRooms);
+                    $"{combat + 2 + specials.Count} required rooms. Actual: {fallback.RoomCounts()}.");
             return fallback;
         }
 
-        void AddMerchants(int seed, float chance, int maximumRooms)
+        bool TryCompleteFloor(Random random, int combat, IReadOnlyList<PalaceRoomType> specials)
         {
-            if (chance <= 0f || maximumRooms <= 0) return;
-            // A separate stream keeps the base rooms, portal, and combat templates stable.
-            Random random = SeededRandom(seed ^ 0x4D455243);
+            if (Portal == null || rooms.Count != combat + 2) return false;
             var occupied = new HashSet<Vector2Int>();
             foreach (var room in rooms) occupied.Add(room.Grid);
             var sockets = new List<(Room parent, Vector2Int grid)>();
@@ -112,17 +110,17 @@ namespace Storybook
                 }
             }
 
-            chance = Mathf.Clamp01(chance);
-            for (int slot = 0; slot < maximumRooms && sockets.Count > 0; slot++)
+            foreach (var type in specials)
             {
-                if (random.NextDouble() >= chance) continue;
+                if (sockets.Count == 0) return false;
                 var (parent, grid) = sockets[random.Next(sockets.Count)];
-                Add(PalaceRoomType.Merchant, grid, random, parent, 1);
+                Add(type, grid, random, parent, 1);
                 sockets.RemoveAll(socket => socket.grid == grid);
             }
+            return IsValid(MinimumPortalDepth);
         }
 
-        static PalaceDungeonGraph BuildFloor(Random random, int combat, bool recovery, int templateCount, bool reserveRouteFirst)
+        static PalaceDungeonGraph BuildFloor(Random random, int combat, int templateCount, bool reserveRouteFirst)
         {
             var graph = new PalaceDungeonGraph();
             var occupied = new HashSet<Vector2Int> { Vector2Int.zero, Vector2Int.up, Vector2Int.up * 2 };
@@ -156,28 +154,18 @@ namespace Storybook
             occupied.Add(chosen.portal);
             graph.Add(PalaceRoomType.Combat, chosen.onward, random, graph.Destination, templateCount);
             occupied.Add(chosen.onward);
-            graph.AddBranches(random, occupied, reserveRouteFirst ? branches : 0, recovery, templateCount);
+            graph.AddBranches(random, occupied, reserveRouteFirst ? branches : 0, false, templateCount);
             return graph;
         }
 
-        bool IsCompleteFloor(int combat, bool recovery) =>
-            rooms.FindAll(room => room.Type == PalaceRoomType.Combat).Count == combat &&
-            rooms.Exists(room => room.Type == PalaceRoomType.Recovery) == recovery && IsValid(MinimumPortalDepth);
-
         internal string RoomCounts()
         {
-            int start = 0, combat = 0, recovery = 0, portal = 0, boss = 0, merchant = 0;
+            var counts = new Dictionary<PalaceRoomType, int>();
             foreach (var room in rooms)
-                switch (room.Type)
-                {
-                    case PalaceRoomType.Start: start++; break;
-                    case PalaceRoomType.Combat: combat++; break;
-                    case PalaceRoomType.Recovery: recovery++; break;
-                    case PalaceRoomType.Portal: portal++; break;
-                    case PalaceRoomType.Boss: boss++; break;
-                    case PalaceRoomType.Merchant: merchant++; break;
-                }
-            return $"Start={start}, Combat={combat}, Recovery={recovery}, Portal={portal}, Boss={boss}, Merchant={merchant}";
+                counts[room.Type] = counts.TryGetValue(room.Type, out int count) ? count + 1 : 1;
+            var labels = new List<string>(counts.Count);
+            foreach (var pair in counts) labels.Add($"{pair.Key}={pair.Value}");
+            return string.Join(", ", labels);
         }
 
         static int CombatCount(Random random, int minCombat, int maxCombat)
@@ -282,19 +270,21 @@ namespace Storybook
                 !Start.neighbors.Exists(room => room.Grid == Vector2Int.up && room.Type == PalaceRoomType.Combat)))
                 return false;
             var coordinates = new HashSet<Vector2Int>();
-            int combatCount = 0, recoveryCount = 0;
+            var specialTypes = new HashSet<PalaceRoomType>();
+            int combatCount = 0;
             foreach (Room room in rooms)
             {
                 if (!coordinates.Add(room.Grid) ||
                     room.Type == PalaceRoomType.Start && room != Start ||
                     (room.Type is PalaceRoomType.Portal or PalaceRoomType.Boss) && room != Destination)
                     return false;
-                if (room.Type == PalaceRoomType.Recovery && (++recoveryCount > 1 || room.Neighbors.Count != 1))
-                    return false;
-                if (room.Type == PalaceRoomType.Merchant &&
-                    (Portal == null || room.Neighbors.Count != 1 ||
-                     room.Neighbors[0].Type is not (PalaceRoomType.Start or PalaceRoomType.Combat)))
-                    return false;
+                if (PalaceSpecialRooms.IsSpecial(room.Type))
+                {
+                    if (!specialTypes.Add(room.Type) || room.Neighbors.Count != 1) return false;
+                    if (Portal != null && room.Neighbors[0].Type is not (PalaceRoomType.Start or PalaceRoomType.Combat))
+                        return false;
+                    if (Portal == null && room.Type != PalaceRoomType.Recovery) return false;
+                }
                 if (room.Type == PalaceRoomType.Combat) combatCount++;
                 var directions = new HashSet<Vector2Int>();
                 foreach (Room neighbor in room.Neighbors)

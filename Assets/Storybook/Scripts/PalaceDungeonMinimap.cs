@@ -3,6 +3,40 @@ using UnityEngine;
 
 namespace Storybook
 {
+    [System.Serializable]
+    internal sealed class PalaceMinimapIcons
+    {
+        [System.Serializable]
+        struct Entry
+        {
+            [SerializeField] PalaceRoomType type;
+            [SerializeField] Sprite sprite;
+
+            internal PalaceRoomType Type => type;
+            internal Sprite Sprite => sprite;
+        }
+
+        [SerializeField] Entry[] entries = System.Array.Empty<Entry>();
+        [SerializeField, Range(.1f, 1f)] float size = .78f;
+        [SerializeField, Tooltip("Offset in minimap pixels, before HUD scaling.")] Vector2 offset;
+        [SerializeField, Range(0f, 1f)] float completedBrightness = .78f;
+        [SerializeField] Color completedTint = Color.white;
+        [SerializeField] Shader shader;
+
+        internal float Size => size;
+        internal Vector2 Offset => offset;
+        internal float CompletedBrightness => completedBrightness;
+        internal Color CompletedTint => completedTint;
+        internal Shader Shader => shader;
+
+        internal Sprite Find(PalaceRoomType type)
+        {
+            foreach (var entry in entries)
+                if (entry.Type == type) return entry.Sprite;
+            return null;
+        }
+    }
+
     [DefaultExecutionOrder(100)]
     public sealed class PalaceDungeonMinimap : MonoBehaviour
     {
@@ -21,6 +55,7 @@ namespace Storybook
         readonly HashSet<PalaceDungeonRoom> discoveredRooms = new();
         readonly HashSet<(int from, int to)> discoveredLinks = new();
         readonly List<(PalaceDungeonRoom first, PalaceDungeonRoom second, Rect line)> links = new();
+        readonly Dictionary<PalaceDungeonRoom, (Texture2D texture, Rect uv, float aspect, bool completed)> icons = new();
 
         readonly Queue<(int amount, float expires)> fragmentGains = new();
         PlayerHealth fragmentOwner;
@@ -29,11 +64,22 @@ namespace Storybook
         PalaceDungeonRoom currentRoom;
         Font font;
         Texture2D fragmentIcon;
-        GUIStyle label, roomIcon, promptStyle;
+        GUIStyle label, roomIcon, trialIcon, promptStyle;
+        Material iconMaterial;
+        int geometryWidth, geometryHeight;
+        Vector2Int gridMin, gridMax;
 
         internal void Initialize(PalaceDungeon owner, PlayerHealth playerHealth)
         {
             dungeon = owner;
+            var settings = dungeon.MinimapIcons;
+            if (iconMaterial == null && settings.Shader != null)
+                iconMaterial = new Material(settings.Shader) { hideFlags = HideFlags.HideAndDontSave };
+            if (iconMaterial != null)
+            {
+                iconMaterial.SetFloat("_CompletedBrightness", settings.CompletedBrightness);
+                iconMaterial.SetColor("_CompletedTint", settings.CompletedTint);
+            }
             if (fragmentOwner != playerHealth)
             {
                 if (fragmentOwner != null) fragmentOwner.StoryFragmentsGained -= ShowFragmentGain;
@@ -42,47 +88,72 @@ namespace Storybook
                 playerHud = playerHealth != null ? playerHealth.GetComponent<HongGildongHud>() : null;
                 if (fragmentOwner != null) fragmentOwner.StoryFragmentsGained += ShowFragmentGain;
             }
-            tiles.Clear();
-            links.Clear();
+            ClearIcons();
             discoveredRooms.Clear();
             discoveredLinks.Clear();
             currentRoom = null;
 
-            Vector2Int min = owner.Layout.Start.Grid, max = min;
+            gridMin = gridMax = owner.Layout.Start.Grid;
             foreach (var room in owner.Rooms)
             {
-                min = Vector2Int.Min(min, room.Layout.Grid);
-                max = Vector2Int.Max(max, room.Layout.Grid);
+                gridMin = Vector2Int.Min(gridMin, room.Layout.Grid);
+                gridMax = Vector2Int.Max(gridMax, room.Layout.Grid);
+                RegisterIcon(room);
             }
+            RebuildGeometry(Screen.width, Screen.height, MapScale);
+            UpdateDiscovery();
+            if (roomIcon != null)
+                trialIcon.fontSize = roomIcon.fontSize = IconSize;
+        }
 
-            Vector2Int span = max - min + Vector2Int.one;
-            Vector2 center = ((Vector2)min + (Vector2)max) * .5f;
-            float spacing = Mathf.Min(27f, LayoutArea.width / span.x, LayoutArea.height / span.y);
-            float size = spacing * .7f;
-            foreach (var room in owner.Rooms)
+        void RebuildGeometry(int width, int height, float scale)
+        {
+            geometryWidth = width;
+            geometryHeight = height;
+            tiles.Clear();
+            links.Clear();
+            Vector2Int span = gridMax - gridMin + Vector2Int.one;
+            float limit = Mathf.Min(LayoutArea.width / span.x, LayoutArea.height / span.y) * scale;
+            int spacing = Mathf.Max(1, Mathf.Min(Mathf.RoundToInt(27f * scale), Mathf.FloorToInt(limit)));
+            int stroke = Mathf.Max(1, Mathf.RoundToInt(2f * scale));
+            // Match the stroke's parity so it can be centered on an integer pixel rectangle.
+            int halfSteps = Mathf.RoundToInt((spacing * .7f - stroke) * .5f);
+            int size = stroke + 2 * Mathf.Clamp(halfSteps, 0, Mathf.Max(0, (spacing - stroke - 1) / 2));
+            Vector2 center = MapBounds(width, scale).position + LayoutArea.center;
+            Vector2 first = center * scale - ((Vector2)(span - Vector2Int.one) * spacing + Vector2.one * size) * .5f;
+            first = new Vector2(Mathf.Round(first.x), Mathf.Round(first.y));
+            foreach (var room in dungeon.Rooms)
             {
                 Vector2Int grid = room.Layout.Grid;
-                Vector2 position = LayoutArea.center + new Vector2(grid.x - center.x, center.y - grid.y) * spacing;
-                tiles.Add(room, new Rect(position - Vector2.one * (size * .5f), Vector2.one * size));
+                Vector2 position = first + new Vector2(grid.x - gridMin.x, gridMax.y - grid.y) * spacing;
+                tiles.Add(room, new Rect(position, Vector2.one * size));
             }
 
-            foreach (var room in owner.Rooms)
+            foreach (var room in dungeon.Rooms)
                 foreach (var neighbor in room.Layout.Neighbors)
                 {
                     if (neighbor.Id <= room.Layout.Id) continue;
-                    var other = owner.Rooms[neighbor.Id];
-                    Vector2 a = tiles[room].center, b = tiles[other].center;
-                    var line = new Rect(Mathf.Min(a.x, b.x) - 1f, Mathf.Min(a.y, b.y) - 1f,
-                        Mathf.Abs(a.x - b.x) + 2f, Mathf.Abs(a.y - b.y) + 2f);
-                    links.Add((room, other, line));
+                    var other = dungeon.Rooms[neighbor.Id];
+                    Rect a = tiles[room], b = tiles[other];
+                    Rect line;
+                    if (a.x == b.x)
+                    {
+                        float from = Mathf.Min(a.yMax, b.yMax);
+                        line = new Rect(a.center.x - stroke * .5f, from, stroke, Mathf.Max(a.yMin, b.yMin) - from);
+                    }
+                    else
+                    {
+                        float from = Mathf.Min(a.xMax, b.xMax);
+                        line = new Rect(from, a.center.y - stroke * .5f, Mathf.Max(a.xMin, b.xMin) - from, stroke);
+                    }
+                    links.Add((room, other, FromPixels(line, scale)));
                 }
-
-            UpdateDiscovery();
-            if (roomIcon != null)
-                roomIcon.fontSize = Mathf.Clamp(Mathf.FloorToInt(tiles[currentRoom].width * .76f), 8, 12);
+            foreach (var room in dungeon.Rooms)
+                tiles[room] = FromPixels(tiles[room], scale);
         }
 
-        public bool IsVisible(PalaceDungeonRoom room) => discoveredRooms.Contains(room);
+        public bool IsVisible(PalaceDungeonRoom room) => room != null &&
+            (room == currentRoom || discoveredRooms.Contains(room));
 
         void LateUpdate()
         {
@@ -101,6 +172,13 @@ namespace Storybook
         {
             if (dungeon == null || dungeon.Current == null || currentRoom == dungeon.Current) return;
             currentRoom = dungeon.Current;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (dungeon.InTestSpecialRoom)
+            {
+                RegisterIcon(currentRoom);
+                return;
+            }
+#endif
             discoveredRooms.Add(currentRoom);
             foreach (var neighbor in currentRoom.Layout.Neighbors)
             {
@@ -111,8 +189,39 @@ namespace Storybook
 
         static (int, int) LinkKey(int a, int b) => a < b ? (a, b) : (b, a);
 
+        void RegisterIcon(PalaceDungeonRoom room)
+        {
+            if (icons.ContainsKey(room)) return;
+            var sprite = dungeon.MinimapIcons.Find(room.Layout.Type);
+            if (sprite == null) return;
+            var texture = sprite.texture;
+            Rect source = sprite.textureRect;
+            var uv = new Rect(source.x / texture.width, source.y / texture.height,
+                source.width / texture.width, source.height / texture.height);
+            icons.Add(room, (texture, uv, source.width / source.height, room.ServiceCompleted));
+            room.ServiceChanged += RefreshIcon;
+        }
+
+        void RefreshIcon(PalaceDungeonRoom room)
+        {
+            if (!icons.TryGetValue(room, out var icon)) return;
+            icon.completed = room.ServiceCompleted;
+            icons[room] = icon;
+        }
+
+        void ClearIcons()
+        {
+            foreach (var room in icons.Keys)
+                room.ServiceChanged -= RefreshIcon;
+            icons.Clear();
+        }
+
         static float HudScale => Mathf.Clamp(Mathf.Min(Screen.width / 1280f, Screen.height / 720f), .50f, 2f);
         static float MapScale => Mathf.Min(HudScale, Screen.width * .21f / (MapWidth + 18f));
+        int IconSize => currentRoom != null && tiles.TryGetValue(currentRoom, out var tile)
+            ? Mathf.Clamp(Mathf.FloorToInt(tile.width * .76f), 8, 12) : 12;
+        static Rect MapBounds(int width, float scale) => new(width / scale - MapWidth - 18f, 18f, MapWidth, MapHeight);
+        static Rect FromPixels(Rect rect, float scale) => new(rect.position / scale, rect.size / scale);
 
         internal Rect ScreenBounds
         {
@@ -139,8 +248,13 @@ namespace Storybook
 
             // Keep the same top-right anchor through room changes, including the boss room.
             float mapScale = MapScale;
+            if (geometryWidth != Screen.width || geometryHeight != Screen.height)
+            {
+                RebuildGeometry(Screen.width, Screen.height, mapScale);
+                roomIcon.fontSize = trialIcon.fontSize = IconSize;
+            }
             GUI.matrix = Matrix4x4.Scale(new Vector3(mapScale, mapScale, 1f));
-            Rect map = new(Screen.width / mapScale - MapWidth - 18f, 18f, MapWidth, MapHeight);
+            Rect map = MapBounds(Screen.width, mapScale);
             DrawMap(map);
             DrawFragments(map);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
@@ -180,7 +294,8 @@ namespace Storybook
             };
             if (font != null) label.font = font;
             roomIcon = new GUIStyle(label) { padding = new RectOffset(), clipping = TextClipping.Clip,
-                fontSize = Mathf.Clamp(Mathf.FloorToInt(tiles[currentRoom].width * .76f), 8, 12) };
+                fontSize = IconSize };
+            trialIcon = new GUIStyle(roomIcon) { normal = { textColor = new Color(1f, .37f, .34f) } };
             promptStyle = new GUIStyle(label)
             {
                 fontSize = 17,
@@ -194,42 +309,79 @@ namespace Storybook
         {
             Fill(bounds, Trim);
             Fill(new Rect(bounds.x + 2, bounds.y + 2, bounds.width - 4, bounds.height - 4), Panel);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (dungeon.InTestSpecialRoom)
+            {
+                string title = currentRoom.Layout.Type == PalaceRoomType.Trial ? "시련방 테스트" : "보물방 테스트";
+                GUI.Label(new Rect(bounds.x, bounds.y + 3, bounds.width, 22), title, label);
+                Vector2 center = bounds.position + LayoutArea.center;
+                DrawRoomTile(currentRoom, new Rect(center - Vector2.one * 9f, Vector2.one * 18f));
+                return;
+            }
+#endif
             GUI.Label(new Rect(bounds.x, bounds.y + 3, bounds.width, 22), dungeon.IsBossFloor ? "용왕 구역" : $"용궁 · {dungeon.Floor}구역", label);
 
             foreach (var (first, second, line) in links)
             {
                 if (!discoveredLinks.Contains(LinkKey(first.Layout.Id, second.Layout.Id))) continue;
-                Fill(Offset(line, bounds.position), first.Visited && second.Visited ? Visited : Unvisited);
+                Fill(line, first.Visited && second.Visited ? Visited : Unvisited);
             }
 
-            foreach (var (room, localTile) in tiles)
-            {
-                if (!IsVisible(room)) continue;
-                Rect tile = Offset(localTile, bounds.position);
-                bool active = room == currentRoom;
-                Fill(tile, active ? Current : room.Cleared ? Cleared : room.Visited ? Visited : Unvisited);
-                float border = Mathf.Min(2f, tile.width * .22f);
-                Fill(new Rect(tile.x + border, tile.y + border, tile.width - 2f * border,
-                    tile.height - 2f * border), Panel);
+            foreach (var (room, tile) in tiles)
+                if (IsVisible(room)) DrawRoomTile(room, tile);
+        }
 
+        void DrawRoomTile(PalaceDungeonRoom room, Rect tile)
+        {
+            bool active = room == currentRoom;
+            Fill(tile, active ? Current : room.Cleared ? Cleared : room.Visited ? Visited : Unvisited);
+            float border = Mathf.Min(2f, tile.width * .22f);
+            var inside = new Rect(tile.x + border, tile.y + border, tile.width - 2f * border,
+                tile.height - 2f * border);
+            Fill(inside, Panel);
+
+            if (icons.TryGetValue(room, out var image))
+                DrawSpecialIcon(tile, inside, image.texture, image.uv, image.aspect, image.completed);
+            else
+            {
                 string icon = room.Layout.Type switch
                 {
                     PalaceRoomType.Start => "◆",
-                    PalaceRoomType.Recovery => room.RewardUsed ? "·" : "+",
                     PalaceRoomType.Boss => "♛",
                     PalaceRoomType.Portal => "◎",
+                    PalaceRoomType.Recovery => room.RewardUsed ? "·" : "+",
                     PalaceRoomType.Merchant => "상",
+                    PalaceRoomType.Treasure => "보",
+                    PalaceRoomType.Trial => "!",
                     _ => room.Cleared ? "·" : ""
                 };
                 if (tile.width >= 8f && !string.IsNullOrEmpty(icon))
-                    GUI.Label(tile, icon, roomIcon);
-
-                if (active)
-                {
-                    float size = Mathf.Clamp(tile.width * .25f, 2f, 5f);
-                    Fill(new Rect(tile.xMax - size, tile.yMin, size, size), Ink);
-                }
+                    GUI.Label(tile, icon, room.Layout.Type == PalaceRoomType.Trial ? trialIcon : roomIcon);
             }
+
+            if (active)
+            {
+                float size = Mathf.Clamp(tile.width * .25f, 2f, 5f);
+                Fill(new Rect(tile.xMax - size, tile.yMin, size, size), Ink);
+            }
+        }
+
+        void DrawSpecialIcon(Rect tile, Rect inside, Texture2D texture, Rect uv, float aspect, bool completed)
+        {
+            var settings = dungeon.MinimapIcons;
+            float maxSize = Mathf.Min(tile.width * settings.Size, inside.width, inside.height);
+            var size = aspect >= 1f ? new Vector2(maxSize, maxSize / aspect) : new Vector2(maxSize * aspect, maxSize);
+            Vector2 center = inside.center + settings.Offset;
+            float x = Mathf.Clamp(center.x - size.x * .5f, inside.xMin, inside.xMax - size.x);
+            float y = Mathf.Clamp(center.y - size.y * .5f, inside.yMin, inside.yMax - size.y);
+            var rect = new Rect(x, y, size.x, size.y);
+            if (iconMaterial == null)
+            {
+                GUI.DrawTextureWithTexCoords(rect, texture, uv);
+                return;
+            }
+
+            Graphics.DrawTexture(rect, texture, uv, 0, 0, 0, 0, completed ? Color.white : Color.black, iconMaterial);
         }
 
         void DrawFragments(Rect map)
@@ -253,8 +405,6 @@ namespace Storybook
             }
         }
 
-        static Rect Offset(Rect rect, Vector2 offset) => new(rect.position + offset, rect.size);
-
         static void Fill(Rect rect, Color color)
         {
             GUI.color = color;
@@ -264,6 +414,8 @@ namespace Storybook
 
         void OnDestroy()
         {
+            ClearIcons();
+            if (iconMaterial != null) Destroy(iconMaterial);
             if (fragmentOwner != null) fragmentOwner.StoryFragmentsGained -= ShowFragmentGain;
             if (font != null) Destroy(font);
         }
