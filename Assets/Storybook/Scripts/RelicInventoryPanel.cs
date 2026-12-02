@@ -24,7 +24,7 @@ namespace Storybook
         Font font;
         GUIStyle title, body, heading, right;
 
-        internal static bool BlocksGameplay => active != null || closedFrame == Time.frameCount;
+        internal static bool BlocksGameplay => active != null || closedFrame == Time.frameCount || PauseMenu.BlocksGameplay;
 
         internal void Initialize(PlayerHealth health)
         {
@@ -48,7 +48,7 @@ namespace Storybook
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (PalaceDeveloperMenu.BlocksGameplay) return false;
 #endif
-            return player != null && player.isActiveAndEnabled && owner.isActiveAndEnabled && !owner.IsDead &&
+            return !PauseMenu.BlocksGameplay && player != null && player.isActiveAndEnabled && owner.isActiveAndEnabled && !owner.IsDead &&
                 !StorybookTransition.IsBusy && !NpcDialogue.BlocksInteraction;
         }
 
@@ -194,13 +194,13 @@ namespace Storybook
             right = new GUIStyle(body) { alignment = TextAnchor.MiddleRight, fontSize = 21, normal = { textColor = Muted } };
         }
 
-        static void Frame(Rect rect, Color edge, Color background)
+        internal static void Frame(Rect rect, Color edge, Color background)
         {
             Fill(rect, edge);
             Fill(new Rect(rect.x + 2, rect.y + 2, rect.width - 4, rect.height - 4), background);
         }
 
-        static void Fill(Rect rect, Color color)
+        internal static void Fill(Rect rect, Color color)
         {
             Color previous = GUI.color;
             GUI.color = color;

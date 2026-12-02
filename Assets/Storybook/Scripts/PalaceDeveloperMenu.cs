@@ -214,7 +214,9 @@ namespace Storybook
             AddSummon(panel, "물고기 궁수", 564, 322, TestMonsterKind.Archer);
             AddSummon(panel, "거북 방패병", 394, 361, TestMonsterKind.Turtle);
             AddSummon(panel, "복어 자폭병", 564, 361, TestMonsterKind.Pufferfish);
-            Label(panel, "일반 시작방·전투방에서 한 마리씩 소환합니다.", 394, 403, 341, 22, 13, Muted);
+            summonButtons.Add(AddButton(panel, "용궁의 처형관", 394, 400, 162, () =>
+                Run(dungeon.SpawnExecutionerPreview, "F1을 닫으면 처형관의 대기 및 이동 모션을 볼 수 있습니다.")));
+            Label(panel, "외형 · 이동 테스트", 564, 403, 162, 22, 13, Muted);
 
             Label(panel, "보상 상자 · 강제 지급", 24, 426, 340, 20, 16, Accent);
             AddButton(panel, "클리어방 상자 확인", 24, 451, 162, () =>

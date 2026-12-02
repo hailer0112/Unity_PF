@@ -1,11 +1,11 @@
 using UnityEngine;
+using Facing = Storybook.CameraRelativeFacing.Direction;
 
 namespace Storybook
 {
     [RequireComponent(typeof(FishArcherAI), typeof(MonsterHealth))]
     public sealed class FishArcherVisual : MonoBehaviour
     {
-        enum Facing { Front, Back, Left, Right }
         enum Motion { Idle, Walk, Attack }
 
         [SerializeField] SpriteRenderer body;
@@ -168,20 +168,8 @@ namespace Storybook
             return true;
         }
 
-        void SetFacing(Vector3 direction, bool stabilizeDiagonal)
-        {
-            if (direction.sqrMagnitude < 1e-8f) return;
-            Vector3 right = view != null ? view.transform.right : Vector3.right;
-            Vector3 forward = view != null
-                ? Vector3.ProjectOnPlane(view.transform.forward, Vector3.up).normalized
-                : Vector3.forward;
-            float x = Vector3.Dot(direction, right);
-            float z = Vector3.Dot(direction, forward);
-            bool horizontal = Mathf.Abs(x) > Mathf.Abs(z);
-            if (stabilizeDiagonal && Mathf.Abs(Mathf.Abs(x) - Mathf.Abs(z)) < direction.magnitude * .12f)
-                horizontal = facing == Facing.Left || facing == Facing.Right;
-            facing = horizontal ? (x < 0f ? Facing.Left : Facing.Right) : (z < 0f ? Facing.Front : Facing.Back);
-        }
+        void SetFacing(Vector3 direction, bool stabilizeDiagonal) =>
+            facing = CameraRelativeFacing.Resolve(direction, view, facing, stabilizeDiagonal);
 
         void Sample(Motion motion, float progress)
         {

@@ -150,6 +150,7 @@ namespace Storybook
         void Awake()
         {
             controller = GetComponent<CharacterController>();
+            gameObject.AddComponent<PauseMenu>();
             idleVisual = body.GetComponent<HongGildongIdleVisual>();
             InitializeMana();
             move = new InputAction("Move To", InputActionType.Button, "<Mouse>/rightButton");

@@ -61,6 +61,9 @@ namespace Storybook
             }
 #endif
 
+            internal MonsterHealth[][] PlanTrial(MonsterHealth executioner) =>
+                new[] { new[] { crab, archer }, new[] { crab, crab, turtle }, new[] { executioner } };
+
             internal MonsterHealth[][] Plan(Random random, Bounds bounds)
             {
                 Vector2Int range = random.Next(3) switch { 0 => small, 1 => standard, _ => large };
@@ -118,6 +121,7 @@ namespace Storybook
         readonly PlayerHealth player;
         readonly Settings settings;
         readonly MonsterHealth[][] plan;
+        readonly bool trial;
         readonly List<Vector3> sites = new();
         readonly List<(MonsterHealth prefab, Vector3 point)> reserved = new();
         readonly List<MeshRenderer> markers = new();
@@ -129,14 +133,16 @@ namespace Storybook
 
         internal bool HasPending => nextWave < plan.Length;
 
-        internal PalaceRoomWaves(PalaceDungeonRoom room, PlayerHealth player, Settings settings, int seed)
+        internal PalaceRoomWaves(PalaceDungeonRoom room, PlayerHealth player, Settings settings, int seed,
+            MonsterHealth trialBoss = null)
         {
             this.room = room;
             this.player = player;
             this.settings = settings;
             var random = new Random(unchecked(seed * 16777619 ^ room.Layout.Id * 486187739));
             Bounds bounds = room.EntryBounds;
-            plan = settings.Plan(random, bounds);
+            trial = trialBoss != null;
+            plan = trial ? settings.PlanTrial(trialBoss) : settings.Plan(random, bounds);
             int across = Mathf.FloorToInt((bounds.size.x - 2 * Inset) / Spacing);
             int along = Mathf.FloorToInt((bounds.size.z - 2 * Inset) / Spacing);
             for (int x = 0; x <= across; x++)
@@ -229,10 +235,12 @@ namespace Storybook
 
         bool IsFree(MonsterHealth prefab, Vector3 ground) => IsSpawnPointFree(prefab, ground, player);
 
-        internal static bool IsSpawnPointFree(MonsterHealth prefab, Vector3 ground, PlayerHealth player)
+        internal static bool IsSpawnPointFree(MonsterHealth prefab, Vector3 ground, PlayerHealth player) =>
+            IsSpawnPointFree(prefab.GetComponent<CharacterController>(), ground, player);
+
+        internal static bool IsSpawnPointFree(CharacterController body, Vector3 ground, PlayerHealth player)
         {
             if (DistanceSquared(ground, player.transform.position) < PlayerDistance * PlayerDistance) return false;
-            var body = prefab.GetComponent<CharacterController>();
             float radius = body.radius + body.skinWidth + .04f;
             Vector3 lower = ground + Vector3.up * (radius + .035f);
             Vector3 upper = ground + Vector3.up * Mathf.Max(radius + .035f, body.height - radius + .035f);
@@ -245,7 +253,13 @@ namespace Storybook
             {
                 var monster = UnityEngine.Object.Instantiate(prefab, point + Vector3.up * .025f, Quaternion.identity, room.transform);
                 enemies.Add(monster);
-                monster.GetComponent<MonsterCombatAI>().ActivateInRoom(room.EntryBounds);
+                if (trial && nextWave == plan.Length - 1)
+                    monster.GetComponent<PalaceExecutionerGroundSlam>().BeginEncounter(player, room.EntryBounds);
+                else
+                {
+                    if (trial) monster.ApplyTrialModifiers();
+                    monster.GetComponent<MonsterCombatAI>().ActivateInRoom(room.EntryBounds);
+                }
             }
             nextWave++;
             reportedBlocked = false;

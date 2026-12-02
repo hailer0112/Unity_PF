@@ -293,6 +293,7 @@ namespace Storybook
                 return Vector3.MoveTowards(entrance, center, 1.1f);
             }
 
+            if (room.TrialAltar != null) return center + Vector3.back;
             return center;
         }
 
@@ -347,7 +348,26 @@ namespace Storybook
             return true;
         }
 
-        bool TryFindTestMonsterSite(MonsterHealth prefab, Bounds bounds, out Vector3 site)
+        internal void SpawnExecutionerPreview()
+        {
+            if (!CanSpawnTestMonster || executionerPrefab == null)
+                throw new InvalidOperationException("일반 시작방·전투방과 처형관 프리팹을 확인하세요.");
+            if (!TryFindTestMonsterSite(executionerPrefab.GetComponent<CharacterController>(),
+                Current.EntryBounds, out Vector3 site, 1.85f))
+                throw new InvalidOperationException("처형관이 이동할 공간이 부족합니다.");
+
+            RemoveTestMonster();
+            testMonsterRoot = new GameObject("Developer executioner preview");
+            testMonsterRoot.transform.SetParent(Current.transform, false);
+            var preview = Instantiate(executionerPrefab, site + Vector3.up * .025f,
+                Quaternion.identity, testMonsterRoot.transform);
+            preview.GetComponent<PalaceExecutionerGroundSlam>().BeginEncounter(health, Current.EntryBounds);
+        }
+
+        bool TryFindTestMonsterSite(MonsterHealth prefab, Bounds bounds, out Vector3 site) =>
+            TryFindTestMonsterSite(prefab.GetComponent<CharacterController>(), bounds, out site);
+
+        bool TryFindTestMonsterSite(CharacterController body, Bounds bounds, out Vector3 site, float margin = .55f)
         {
             Physics.SyncTransforms();
             Vector3 center = bounds.center;
@@ -358,9 +378,9 @@ namespace Storybook
             {
                 float angle = direction * Mathf.PI / 4f;
                 site = center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (ring * .85f);
-                if (Mathf.Abs(site.x - center.x) > bounds.extents.x - .55f ||
-                    Mathf.Abs(site.z - center.z) > bounds.extents.z - .55f) continue;
-                if (PalaceRoomWaves.IsSpawnPointFree(prefab, site, health)) return true;
+                if (Mathf.Abs(site.x - center.x) > bounds.extents.x - margin ||
+                    Mathf.Abs(site.z - center.z) > bounds.extents.z - margin) continue;
+                if (PalaceRoomWaves.IsSpawnPointFree(body, site, health)) return true;
             }
             site = default;
             return false;

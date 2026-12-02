@@ -19,7 +19,7 @@ namespace Storybook
         MeshRenderer fillRenderer;
         Mesh mesh;
         MaterialPropertyBlock properties;
-        bool circular;
+        bool circular, sector;
         float width, length, radius;
 
         public float Progress { get; private set; }
@@ -42,9 +42,10 @@ namespace Storybook
                 fillRenderer.receiveShadows = false;
                 properties = new MaterialPropertyBlock();
             }
-            else if (circular == circle) return;
+            else if (circular == circle && !sector) return;
 
             circular = circle;
+            sector = false;
             mesh.Clear();
             if (!circular)
             {
@@ -82,6 +83,28 @@ namespace Storybook
             EnsureMesh(true);
             radius = fullRadius;
             fillRenderer.transform.SetPositionAndRotation(center + Vector3.up * groundLift, Quaternion.identity);
+            SetProgress(0f);
+        }
+
+        public void BeginSector(Vector3 center, Vector3 forward, float fullRadius, float degrees)
+        {
+            EnsureMesh(true);
+            sector = true;
+            radius = fullRadius;
+            var vertices = new Vector3[CircleSegments + 2];
+            var triangles = new int[CircleSegments * 3];
+            for (int i = 0; i <= CircleSegments; i++)
+            {
+                vertices[i + 1] = Quaternion.Euler(0f, degrees * (i / (float)CircleSegments - .5f), 0f) * Vector3.forward;
+                if (i == CircleSegments) break;
+                triangles[3 * i] = 0;
+                triangles[3 * i + 1] = i + 1;
+                triangles[3 * i + 2] = i + 2;
+            }
+            mesh.Clear();
+            mesh.vertices = vertices;
+            mesh.triangles = triangles;
+            fillRenderer.transform.SetPositionAndRotation(center + Vector3.up * groundLift, Quaternion.LookRotation(forward));
             SetProgress(0f);
         }
 

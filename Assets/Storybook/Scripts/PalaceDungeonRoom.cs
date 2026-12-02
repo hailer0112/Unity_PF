@@ -16,7 +16,10 @@ namespace Storybook
         public bool Visited { get; private set; }
         public bool Cleared { get; private set; }
         public bool InCombat => Visited && !Cleared &&
-            (Layout?.Type == PalaceRoomType.Combat || Layout?.Type == PalaceRoomType.Boss && encounter != null);
+            (Layout?.Type == PalaceRoomType.Combat || Layout?.Type == PalaceRoomType.Boss && encounter != null || trialStarted);
+        internal bool CanStartTrial => Visited && !trialStarted && TrialAltar != null && waves != null && player != null && !player.IsDead;
+        internal bool TrialRewardAvailable => trialStarted && Cleared;
+        bool trialStarted;
         public bool RewardUsed => recovery != null && recovery.Used;
         public int LivingEnemies { get; private set; }
         public Bounds EntryBounds => entryArea != null ? entryArea.bounds : default;
@@ -37,6 +40,7 @@ namespace Storybook
             GetComponentInChildren<PalaceRewardChest>(true) == null;
         public Transform TreasureChestAnchor { get; private set; }
         public Transform TrialAltarAnchor { get; private set; }
+        internal TrialRoomAltar TrialAltar { get; private set; }
         internal TreasureChestController TreasureChest { get; private set; }
         internal PalaceRewardChest RewardChest { get; private set; }
         public bool IsLinked(int side) => side >= 0 && side < doorways.Length && doorways[side] != null && doorways[side].activeSelf;
@@ -98,8 +102,35 @@ namespace Storybook
             if (chestPrefab != null) CreateTreasureChest(chestPrefab);
         }
 
-        internal void CreateTrialAnchor() =>
+        internal void CreateTrialAltar(TrialRoomAltar altarPrefab, PalaceRoomWaves.Settings settings,
+            int seed, PalaceExecutionerVisual executioner)
+        {
+            if (TrialAltarAnchor != null) return;
             TrialAltarAnchor = CreateRoomAnchor("TrialAltarAnchor", Vector3.zero);
+            if (altarPrefab == null) return;
+            TrialAltar = Instantiate(altarPrefab, TrialAltarAnchor, false);
+            if (player == null || settings == null || settings.ConfigurationError() != null ||
+                executioner == null || !executioner.TryGetComponent(out MonsterHealth boss) ||
+                !executioner.TryGetComponent<PalaceExecutionerGroundSlam>(out _) ||
+                !executioner.TryGetComponent<CharacterController>(out _))
+            {
+                Debug.LogError($"[PalaceDungeonRoom] {name}: trial encounter configuration is incomplete.", this);
+                return;
+            }
+            waves = new PalaceRoomWaves(this, player, settings, seed, boss);
+            TrialAltar.Interacted += StartTrial;
+        }
+
+        void StartTrial(HongGildong hero)
+        {
+            if (!CanStartTrial || hero.gameObject != player.gameObject) return;
+            trialStarted = true;
+            Cleared = false;
+            SetGates(true);
+            waves.Begin(enemies);
+            TrackCombatKills(0);
+            LivingEnemies = enemies.Count;
+        }
 
         Transform CreateRoomAnchor(string anchorName, Vector3 localOffset)
         {
@@ -277,6 +308,11 @@ namespace Storybook
         internal void RefreshClear()
         {
             if (!InCombat || (Layout.Type == PalaceRoomType.Combat && waves == null)) return;
+            if (trialStarted && (player == null || player.IsDead))
+            {
+                waves.Tick(enemies);
+                return;
+            }
             LivingEnemies = 0;
             foreach (MonsterHealth enemy in enemies)
                 if (enemy != null && !enemy.IsDead) LivingEnemies++;
@@ -301,7 +337,7 @@ namespace Storybook
 
         void TrackCombatKills(int first)
         {
-            if (Layout.Type != PalaceRoomType.Combat) return;
+            if (Layout.Type != PalaceRoomType.Combat && !trialStarted) return;
             for (int i = first; i < enemies.Count; i++)
                 enemies[i].SetFragmentRecipient(player);
         }
@@ -314,6 +350,7 @@ namespace Storybook
 
         void OnDestroy()
         {
+            if (TrialAltar != null) TrialAltar.Interacted -= StartTrial;
             if (TreasureChest != null) TreasureChest.LootCollected -= NotifyServiceChanged;
             if (shop != null) shop.StockChanged -= NotifyServiceChanged;
             if (recovery != null) recovery.WaterUsed -= NotifyServiceChanged;

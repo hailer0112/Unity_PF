@@ -123,7 +123,7 @@ namespace Storybook
         void ApplyHit()
         {
             attemptedHit = true;
-            if (!target.IsDead && !Occluded()) target.TryTakeDamage(attackDamage);
+            if (!target.IsDead && !Occluded()) target.TryTakeDamage(ScaledDamage(attackDamage));
         }
     }
 }

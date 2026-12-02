@@ -26,6 +26,8 @@ namespace Storybook
         [SerializeField] GameObject floorPortalEffect;
         [SerializeField] PalaceRewardChest rewardChestPrefab;
         [SerializeField] TreasureChestController treasureChestPrefab;
+        [SerializeField] TrialRoomAltar trialAltarPrefab;
+        [SerializeField] PalaceExecutionerVisual executionerPrefab;
         [SerializeField] PalaceChestRewards chestRewards = new();
         [SerializeField] PalaceRoomWaves.Settings encounterWaves = new();
         [SerializeField, Min(3)] int minimumCombatRooms = 5;
@@ -58,11 +60,21 @@ namespace Storybook
         public int Floor { get; private set; } = 1;
         public bool IsBossFloor => Floor > LastRegularFloor;
         internal string PortalPrompt => CanUsePortal() ? "F - 다음 구역으로 이동" : null;
+        internal string TrialAltarPrompt
+        {
+            get
+            {
+                if (!CanUseRoomObject() || Current.TrialAltar == null ||
+                    !Current.TrialAltar.InRange(player.transform.position)) return null;
+                if (Current.TrialRewardAvailable) return "시련 완료 - 보상 획득 가능";
+                return Current.CanStartTrial ? "F - 시련 시작" : null;
+            }
+        }
         internal string ChestPrompt
         {
             get
             {
-                if (!CanUseChest()) return null;
+                if (!CanUseRoomObject()) return null;
                 Vector3 position = player.transform.position;
                 var treasure = Current.TreasureChest;
                 var treasurePickup = treasure != null ? treasure.PickupInRange(position) : null;
@@ -206,7 +218,7 @@ namespace Storybook
             room.Initialize(node, health, recoveryAmount, encounterWaves, Seed, rewardChestPrefab);
             if (node.Type == PalaceRoomType.Treasure)
                 room.CreateTreasureAnchor(treasureChestAnchorOffset, treasureChestPrefab);
-            else if (node.Type == PalaceRoomType.Trial) room.CreateTrialAnchor();
+            else if (node.Type == PalaceRoomType.Trial) room.CreateTrialAltar(trialAltarPrefab, encounterWaves, Seed, executionerPrefab);
             return room;
         }
 
@@ -282,14 +294,17 @@ namespace Storybook
             }
             if (CanUsePortal())
                 StorybookTransition.TryBeginFloor(player, IntensifyPortal, AdvanceFloor);
-            else if (!TryInteractWithTreasureChest())
+            else if (!TryInteractWithTrialAltar() && !TryInteractWithTreasureChest())
                 TryInteractWithChest();
         }
+
+        bool TryInteractWithTrialAltar() =>
+            CanUseRoomObject() && Current.CanStartTrial && Current.TrialAltar.TryInteract(player);
 
         bool TryInteractWithTreasureChest()
         {
             var chest = Current?.TreasureChest;
-            if (chest == null || !CanUseChest()) return false;
+            if (chest == null || !CanUseRoomObject()) return false;
             Vector3 position = player.transform.position;
             if (!chest.TryCollect(position, health, player, chestRewards, out string result) &&
                 !chest.TryOpen(position, Current, rewardChestPrefab, health.Relics, chestRewards.RegisteredRelics(),
@@ -298,7 +313,7 @@ namespace Storybook
             return true;
         }
 
-        bool CanUseChest()
+        bool CanUseRoomObject()
         {
             if (RelicInventoryPanel.BlocksGameplay) return false;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -310,7 +325,7 @@ namespace Storybook
 
         internal bool TryInteractWithChest()
         {
-            if (!CanUseChest()) return false;
+            if (!CanUseRoomObject()) return false;
             var chest = Current.RewardChest;
             Vector3 position = player.transform.position;
             var pickup = FindPickup(chest, position);

@@ -145,7 +145,7 @@ namespace Storybook
                 float reach = Vector3.Dot(offset, Facing);
                 float lateral = Mathf.Abs(Vector3.Dot(offset, Vector3.Cross(Vector3.up, Facing)));
                 if (reach >= 0f && reach <= spearReach && lateral <= spearWidth * .5f &&
-                    ClearLane(origin, target.transform.position)) target.TryTakeDamage(damage);
+                    ClearLane(origin, target.transform.position)) target.TryTakeDamage(ScaledDamage(damage));
             }
             if (phase == AttackPhase.Active) warning.SetProgress(1f);
             else warning.Hide();

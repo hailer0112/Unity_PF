@@ -1,0 +1,625 @@
+fileFormatVersion: 2
+guid: ee8a06d49b6ab274ca27220603cf8490
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3652589868706146180
+    second: SharkMiniBoss_Hit_0
+  - first:
+      213: -3458485342497650044
+    second: SharkMiniBoss_Hit_1
+  - first:
+      213: 7260472489997060045
+    second: SharkMiniBoss_Hit_2
+  - first:
+      213: 251600346660659404
+    second: SharkMiniBoss_Hit_3
+  - first:
+      213: -174339477848028552
+    second: SharkMiniBoss_Hit_4
+  - first:
+      213: 4583863645254898489
+    second: SharkMiniBoss_Hit_5
+  - first:
+      213: -7157929188721517905
+    second: SharkMiniBoss_Hit_6
+  - first:
+      213: 7181087898687152221
+    second: SharkMiniBoss_Hit_7
+  - first:
+      213: 8609627183103206451
+    second: SharkMiniBoss_Hit_8
+  - first:
+      213: 8516230853405330457
+    second: SharkMiniBoss_Hit_9
+  - first:
+      213: -1321505489373349795
+    second: SharkMiniBoss_Hit_10
+  - first:
+      213: 998007289657083086
+    second: SharkMiniBoss_Hit_11
+  - first:
+      213: -1892912112974678298
+    second: SharkMiniBoss_Hit_12
+  - first:
+      213: -8018988749128459515
+    second: SharkMiniBoss_Hit_13
+  - first:
+      213: -3478420293613607839
+    second: SharkMiniBoss_Hit_14
+  - first:
+      213: -1390880179048982553
+    second: SharkMiniBoss_Hit_15
+  - first:
+      213: 7637983594967705089
+    second: Hit_Front_01
+  - first:
+      213: 330493036797885504
+    second: Hit_Front_02
+  - first:
+      213: -9056715402886013252
+    second: Hit_Front_03
+  - first:
+      213: 2721684292411450384
+    second: Hit_Front_04
+  - first:
+      213: -1594560544061080224
+    second: Hit_Right_01
+  - first:
+      213: -1248565291921881799
+    second: Hit_Right_02
+  - first:
+      213: -6124271150080432599
+    second: Hit_Right_03
+  - first:
+      213: 6481478003429434420
+    second: Hit_Right_04
+  - first:
+      213: -2033801331074536023
+    second: Hit_Back_01
+  - first:
+      213: -6737836266658155130
+    second: Hit_Back_02
+  - first:
+      213: 5535317267993961675
+    second: Hit_Back_03
+  - first:
+      213: 7425487782296043112
+    second: Hit_Back_04
+  - first:
+      213: 2688576598349333316
+    second: Hit_Left_01
+  - first:
+      213: 5029521705613554326
+    second: Hit_Left_02
+  - first:
+      213: -5962798314617115262
+    second: Hit_Left_03
+  - first:
+      213: -8011361896768035540
+    second: Hit_Left_04
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 185
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Hit_Front_01
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1584
+        width: 672
+        height: 528
+      alignment: 9
+      pivot: {x: 0.5, y: 0.056818184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 106af42ac919ff960800000000000000
+      internalID: 7637983594967705089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hit_Front_02
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 1584
+        width: 672
+        height: 528
+      alignment: 9
+      pivot: {x: 0.5, y: 0.056818184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04cf31b7aa5269400800000000000000
+      internalID: 330493036797885504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hit_Front_03
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 1584
+        width: 672
+        height: 528
+      alignment: 9
+      pivot: {x: 0.5, y: 0.056818184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbe9b2b5355105280800000000000000
+      internalID: -9056715402886013252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hit_Front_04
+      rect:
+        serializedVersion: 2
+        x: 2016
+        y: 1584
+        width: 672
+        height: 528
+      alignment: 9
+      pivot: {x: 0.5, y: 0.056818184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 014e1ff917d55c520800000000000000
+      internalID: 2721684292411450384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hit_Right_01
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1056
+        width: 672
+        height: 528
+      alignment: 9
+      pivot: {x: 0.5, y: 0.056818184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06db26e22abfed9e0800000000000000
+      internalID: -1594560544061080224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hit_Right_02
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 1056
+        width: 672
+        height: 528
+      alignment: 9
+      pivot: {x: 0.5, y: 0.056818184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9354d107b743caee0800000000000000
+      internalID: -1248565291921881799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hit_Right_03
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 1056
+        width: 672
+        height: 528
+      alignment: 9
+      pivot: {x: 0.5, y: 0.056818184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 926684736d7320ba0800000000000000
+      internalID: -6124271150080432599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hit_Right_04
+      rect:
+        serializedVersion: 2
+        x: 2016
+        y: 1056
+        width: 672
+        height: 528
+      alignment: 9
+      pivot: {x: 0.5, y: 0.056818184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4346bed57e5d2f950800000000000000
+      internalID: 6481478003429434420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hit_Back_01
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 528
+        width: 672
+        height: 528
+      alignment: 9
+      pivot: {x: 0.5, y: 0.056818184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ade595077c76c3e0800000000000000
+      internalID: -2033801331074536023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hit_Back_02
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 528
+        width: 672
+        height: 528
+      alignment: 9
+      pivot: {x: 0.5, y: 0.056818184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 685b8133d956e72a0800000000000000
+      internalID: -6737836266658155130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hit_Back_03
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 528
+        width: 672
+        height: 528
+      alignment: 9
+      pivot: {x: 0.5, y: 0.056818184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc4add55ab561dc40800000000000000
+      internalID: 5535317267993961675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hit_Back_04
+      rect:
+        serializedVersion: 2
+        x: 2016
+        y: 528
+        width: 672
+        height: 528
+      alignment: 9
+      pivot: {x: 0.5, y: 0.056818184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86e32cbcbc1ac0760800000000000000
+      internalID: 7425487782296043112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hit_Left_01
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 672
+        height: 528
+      alignment: 9
+      pivot: {x: 0.5, y: 0.056818184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4434a08eb2ebf4520800000000000000
+      internalID: 2688576598349333316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hit_Left_02
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 0
+        width: 672
+        height: 528
+      alignment: 9
+      pivot: {x: 0.5, y: 0.056818184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 692763df7537cc540800000000000000
+      internalID: 5029521705613554326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hit_Left_03
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 0
+        width: 672
+        height: 528
+      alignment: 9
+      pivot: {x: 0.5, y: 0.056818184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28de2fd6682ef3da0800000000000000
+      internalID: -5962798314617115262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hit_Left_04
+      rect:
+        serializedVersion: 2
+        x: 2016
+        y: 0
+        width: 672
+        height: 528
+      alignment: 9
+      pivot: {x: 0.5, y: 0.056818184}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c25aa080dcce1d090800000000000000
+      internalID: -8011361896768035540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Hit_Back_01: -2033801331074536023
+      Hit_Back_02: -6737836266658155130
+      Hit_Back_03: 5535317267993961675
+      Hit_Back_04: 7425487782296043112
+      Hit_Front_01: 7637983594967705089
+      Hit_Front_02: 330493036797885504
+      Hit_Front_03: -9056715402886013252
+      Hit_Front_04: 2721684292411450384
+      Hit_Left_01: 2688576598349333316
+      Hit_Left_02: 5029521705613554326
+      Hit_Left_03: -5962798314617115262
+      Hit_Left_04: -8011361896768035540
+      Hit_Right_01: -1594560544061080224
+      Hit_Right_02: -1248565291921881799
+      Hit_Right_03: -6124271150080432599
+      Hit_Right_04: 6481478003429434420
+      SharkMiniBoss_Hit_0: -3652589868706146180
+      SharkMiniBoss_Hit_1: -3458485342497650044
+      SharkMiniBoss_Hit_10: -1321505489373349795
+      SharkMiniBoss_Hit_11: 998007289657083086
+      SharkMiniBoss_Hit_12: -1892912112974678298
+      SharkMiniBoss_Hit_13: -8018988749128459515
+      SharkMiniBoss_Hit_14: -3478420293613607839
+      SharkMiniBoss_Hit_15: -1390880179048982553
+      SharkMiniBoss_Hit_2: 7260472489997060045
+      SharkMiniBoss_Hit_3: 251600346660659404
+      SharkMiniBoss_Hit_4: -174339477848028552
+      SharkMiniBoss_Hit_5: 4583863645254898489
+      SharkMiniBoss_Hit_6: -7157929188721517905
+      SharkMiniBoss_Hit_7: 7181087898687152221
+      SharkMiniBoss_Hit_8: 8609627183103206451
+      SharkMiniBoss_Hit_9: 8516230853405330457
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

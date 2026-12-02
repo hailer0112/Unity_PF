@@ -28,6 +28,7 @@ namespace Storybook
         protected CharacterController controller;
         protected float attackStarted, nextAttack;
         MonsterHealth health;
+        protected float ScaledDamage(float damage) => damage * health.AttackDamageMultiplier;
         bool tracking;
         Bounds? roomBounds;
         double roomReadyAt;

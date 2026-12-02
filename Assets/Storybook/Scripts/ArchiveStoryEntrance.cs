@@ -19,7 +19,7 @@ namespace Storybook
         internal bool CanUse(HongGildong candidate)
         {
             if (!isActiveAndEnabled || candidate == null || candidate != player || !player.isActiveAndEnabled ||
-                selection != null || closedFrame == Time.frameCount || StorybookTransition.IsBusy || NpcDialogue.BlocksInteraction) return false;
+                PauseMenu.BlocksGameplay || selection != null || closedFrame == Time.frameCount || StorybookTransition.IsBusy || NpcDialogue.BlocksInteraction) return false;
             Vector3 offset = player.transform.position - transform.position;
             offset.y = 0f;
             return offset.sqrMagnitude <= interactionRange * interactionRange;

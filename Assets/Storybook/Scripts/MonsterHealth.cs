@@ -45,10 +45,20 @@ namespace Storybook
         internal void SetFragmentRecipient(PlayerHealth recipient) => fragmentRecipient = recipient;
         internal void SetKillRecipient(PlayerHealth recipient) => killRecipient = recipient;
 
+        internal float AttackDamageMultiplier { get; private set; } = 1f;
+
+        internal void ApplyTrialModifiers()
+        {
+            maxHP *= 1.5f;
+            currentHP = maxHP;
+            AttackDamageMultiplier = 1.2f;
+        }
+
         public float MaxHP => maxHP;
         public float CurrentHP => currentHP;
         public bool IsDead => currentHP <= 0;
-        public override bool CanTakeDamage => base.CanTakeDamage && !IsDead;
+        internal bool IsBurrowed { get; set; }
+        public override bool CanTakeDamage => base.CanTakeDamage && !IsDead && !IsBurrowed;
         public event Action Damaged;
         public event Action Died;
         public event Action<MonsterDeathCause> Defeated;

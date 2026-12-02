@@ -1127,6 +1127,7 @@ MonoBehaviour:
   floorPortalEffect: {fileID: 6718917004043220981, guid: 283f007796255d54dab764b891c5d905, type: 3}
   rewardChestPrefab: {fileID: 2055102311959635374, guid: 2b19ca07fc71d13b735b602c683c5217, type: 3}
   treasureChestPrefab: {fileID: 2055102311959635374, guid: 42cfcba8f7264886a18ad2ee5cf884ed, type: 3}
+  trialAltarPrefab: {fileID: 2055102311959635374, guid: 6cfada0be17742acbb41dc146991d6c4, type: 3}
   chestRewards:
     fragmentsWeight: 60
     healthWeight: 20
@@ -1145,6 +1146,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 6792e19fbd0948d28db5d603f4d7cdb3, type: 2}
     - {fileID: 11400000, guid: 6cd05a0cb2524a44a81fab37bf2a43a7, type: 2}
   relicSummonRowPrefab: {fileID: 1057951593643956291, guid: 5647a8512c1239746aa05b0c71b530a8, type: 3}
+  executionerPrefab: {fileID: 3001, guid: b68c8b143d0043e0af67d913f8e70022, type: 3}
   encounterWaves:
     crab: {fileID: 1609197125568794212, guid: 9444d8c140f26ce4d93f3f0b943f88ec, type: 3}
     archer: {fileID: 973324174093090072, guid: 496ba8fe6ac516342acdbe19d0e0c5ae, type: 3}
