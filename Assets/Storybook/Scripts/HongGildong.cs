@@ -298,7 +298,7 @@ namespace Storybook
             if (Attacking)
             {
                 float previousTime = attackTime;
-                attackTime += Time.deltaTime;
+                attackTime += Time.deltaTime * WindstepBasicAttackSpeed;
                 if (attackTime >= Windup && previousTime < ContactEnd)
                     StrikeTargets(SweepAngle(previousTime), SweepAngle(attackTime));
             }
@@ -626,10 +626,37 @@ namespace Storybook
             if (elapsed < azureSlashCastTime) return;
 
             IsCastingAzureSlash = false;
-            AzureSlashProjectile.Launch(transform, azureSlashDirection, azureSlashRange, azureSlashSpeed,
-                azureSlashWidth, attackDamage * azureSlashDamageMultiplier, targetMask,
-                aimLeft ? azureSlashProjectileLeft : azureSlashProjectileRight, aimLeft, fieldCamera);
+            var health = GetComponent<PlayerHealth>();
+            var upgrade = health?.SkillUpgradeFor(HudSkill.AzureSlash);
+            float damage = attackDamage * azureSlashDamageMultiplier;
+            switch (upgrade?.Id)
+            {
+                case "TripleWind":
+                    for (int i = -1; i <= 1; i++)
+                        Launch(Quaternion.AngleAxis(i * azureTripleAngle, Vector3.up) * azureSlashDirection,
+                            damage * azureTripleDamage);
+                    break;
+                case "ReturningWind":
+                    Launch(azureSlashDirection, damage, returnDamage: azureReturnDamage, life: azureReturnLifetime);
+                    break;
+                case "StormSlash":
+                    Launch(azureSlashDirection, damage, burstRadius: azureBurstRadius);
+                    break;
+                default:
+                    Launch(azureSlashDirection, damage);
+                    break;
+            }
+
+            void Launch(Vector3 direction, float amount, float returnDamage = 0f, float burstRadius = 0f, float life = 0f) =>
+                AzureSlashProjectile.Launch(transform, direction, azureSlashRange, azureSlashSpeed,
+                    azureSlashWidth, amount, targetMask,
+                    aimLeft ? azureSlashProjectileLeft : azureSlashProjectileRight, aimLeft, fieldCamera,
+                    returnDamage, life, burstRadius, azureBurstDamage, upgrade != null ? health : null);
         }
+
+        [SerializeField, Range(0f, 90f)] float azureTripleAngle = 25f;
+        [SerializeField, Min(0f)] float azureTripleDamage = .6f, azureReturnDamage = .7f, azureBurstDamage = .4f;
+        [SerializeField, Min(.01f)] float azureReturnLifetime = 5f, azureBurstRadius = 1.5f;
 
         void BeginSwing(Vector2 cursor)
         {

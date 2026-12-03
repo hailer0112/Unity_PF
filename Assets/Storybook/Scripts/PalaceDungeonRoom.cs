@@ -18,7 +18,28 @@ namespace Storybook
         public bool InCombat => Visited && !Cleared &&
             (Layout?.Type == PalaceRoomType.Combat || Layout?.Type == PalaceRoomType.Boss && encounter != null || trialStarted);
         internal bool CanStartTrial => Visited && !trialStarted && TrialAltar != null && waves != null && player != null && !player.IsDead;
-        internal bool TrialRewardAvailable => trialStarted && Cleared;
+        bool trialRewardClaimed;
+        internal TrialRewardCrystal TrialCrystal { get; private set; }
+        TrialSkillUpgrade[] trialOffers;
+        internal bool TrialRewardAvailable => trialStarted && Cleared && !trialRewardClaimed;
+
+        internal TrialSkillUpgrade[] GetTrialUpgradeOffers()
+        {
+            if (!TrialRewardAvailable) return System.Array.Empty<TrialSkillUpgrade>();
+            return trialOffers = TrialSkillUpgrade.MakeOffers(player, trialOffers);
+        }
+
+        internal bool TryClaimTrialUpgrade(TrialSkillUpgrade choice)
+        {
+            if (!TrialRewardAvailable || trialOffers == null || System.Array.IndexOf(trialOffers, choice) < 0 ||
+                !player.TryAcquireSkillUpgrade(choice)) return false;
+            trialRewardClaimed = true;
+            trialOffers = null;
+            if (TrialCrystal != null) TrialCrystal.Break();
+            TrialCrystal = null;
+            NotifyServiceChanged();
+            return true;
+        }
         bool trialStarted;
         public bool RewardUsed => recovery != null && recovery.Used;
         public int LivingEnemies { get; private set; }
@@ -31,6 +52,7 @@ namespace Storybook
             PalaceRoomType.Treasure => TreasureChest != null && TreasureChest.Looted,
             PalaceRoomType.Merchant => shop != null && shop.AllProductsSold,
             PalaceRoomType.Recovery => RewardUsed,
+            PalaceRoomType.Trial => trialRewardClaimed,
             _ => false
         };
         internal bool IsEmptySpecialRoomTemplate => entryArea != null && entryArea.enabled && encounter == null &&
@@ -125,6 +147,7 @@ namespace Storybook
         {
             if (!CanStartTrial || hero.gameObject != player.gameObject) return;
             trialStarted = true;
+            TrialAltar.gameObject.SetActive(false);
             Cleared = false;
             SetGates(true);
             waves.Begin(enemies);
@@ -331,6 +354,8 @@ namespace Storybook
             foreach (var stoppedEnemy in GetComponentsInChildren<EnemyTimeStopController>())
                 stoppedEnemy.Cancel();
             SetGates(false);
+            if (TrialRewardAvailable && TrialCrystal == null && TrialAltar != null)
+                TrialCrystal = TrialAltar.CreateRewardCrystal(TrialAltarAnchor);
             if (Layout.Type == PalaceRoomType.Combat && player != null && !player.IsDead && !EnsureRewardChest())
                 Debug.LogWarning($"[PalaceDungeonRoom] {name}: reward chest prefab or free placement is unavailable.", this);
         }

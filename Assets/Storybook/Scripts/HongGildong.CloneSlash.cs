@@ -31,6 +31,12 @@ namespace Storybook
         Vector3 cloneSlashDirection, cloneSlashOrigin;
         CloneSlashVisual nextClone;
         bool cloneCastDrawsWeapon;
+        TrialSkillUpgrade cloneUpgrade;
+        float activeCloneCastTime;
+        Vector3 huntingDirection, cloneLastHitOrigin;
+        PalaceDungeon cloneDungeon;
+        PalaceDungeonRoom cloneRoom;
+        static CloneAfterimageBurstVisual cloneBurstPrefab;
 
         public bool IsCastingCloneSlash { get; private set; }
 
@@ -64,17 +70,57 @@ namespace Storybook
             for (int i = 0; i < activeCloneSlashTimes.Length; i++)
                 activeCloneSlashTimes[i] = Mathf.Clamp(activeCloneSlashTimes[i], 0f, cloneSlashCastTime);
             Array.Sort(activeCloneSlashTimes);
+            cloneUpgrade = GetComponent<PlayerHealth>()?.SkillUpgradeFor(HudSkill.CloneSlash);
+            activeCloneCastTime = cloneSlashCastTime;
+            if (cloneUpgrade?.Id == "EndlessSlashes" && activeCloneSlashTimes.Length >= 2)
+            {
+                int count = activeCloneSlashTimes.Length;
+                float interval = activeCloneSlashTimes[count - 1] - activeCloneSlashTimes[count - 2];
+                float end = activeCloneSlashTimes[count - 1];
+                Array.Resize(ref activeCloneSlashTimes, count + 2);
+                activeCloneSlashTimes[count] = end + interval;
+                activeCloneSlashTimes[count + 1] = end + 2f * interval;
+                activeCloneCastTime += 2f * interval;
+            }
+            if (cloneUpgrade != null)
+            {
+                cloneDungeon = FindAnyObjectByType<PalaceDungeon>();
+                cloneRoom = cloneDungeon != null ? cloneDungeon.Current : null;
+            }
+            huntingDirection = cloneSlashDirection;
             cloneSlashHitIndex = 0;
             cloneSlashStartedAt = Time.timeAsDouble;
             cloneSlashReadyAt = cloneSlashStartedAt + cloneSlashCooldown;
             IsCastingCloneSlash = true;
+            if (cloneUpgrade?.Id == "HuntingClone")
+            {
+                var poses = CloneFrames(cloneSlashDirection, out bool full);
+                nextClone = SpawnCloneSlash(poses, 0f, 0f, full);
+            }
             NotifySkillCast(HudSkill.CloneSlash, spentMana);
             return true;
         }
 
+        Sprite[] CloneFrames(Vector3 heading, out bool renewed)
+        {
+            var frames = Mathf.Abs(heading.x) > Mathf.Abs(heading.z)
+                ? (heading.x > 0f ? swingRight : swingLeft)
+                : (heading.z > 0f ? swingBackBasic : swingFrontBasic);
+            renewed = frames != null && frames.Length == 4 && Array.TrueForAll(frames, frame => frame != null);
+            return renewed ? frames : (heading.z > 0f ? swingBack : swingFront);
+        }
+
         void UpdateCloneSlash()
         {
+            if (cloneUpgrade != null && (StorybookTransition.IsBusy ||
+                (cloneDungeon != null && cloneDungeon.Current != cloneRoom) ||
+                GetComponent<PlayerHealth>()?.SkillUpgradeFor(HudSkill.CloneSlash) != cloneUpgrade))
+            {
+                CancelCloneSlash();
+                return;
+            }
             MoveOnGround(Vector3.zero);
+            bool cloneCanStrike = cloneUpgrade?.Id != "HuntingClone" || UpdateHuntingClone();
             float elapsed = (float)(Time.timeAsDouble - cloneSlashStartedAt);
             int direction = Mathf.Abs(cloneSlashDirection.x) > Mathf.Abs(cloneSlashDirection.z)
                 ? (cloneSlashDirection.x > 0f ? 0 : 1) : (cloneSlashDirection.z > 0f ? 3 : 2);
@@ -96,12 +142,20 @@ namespace Storybook
             body.sprite = frames[renewed && !cloneCastDrawsWeapon && pose < 2 ? 3 : pose];
             UpdateCloneSlashCharge(direction, elapsed, firstHit);
 
+            if (!cloneCanStrike && cloneSlashHitIndex < activeCloneSlashTimes.Length &&
+                elapsed >= activeCloneSlashTimes[cloneSlashHitIndex])
+            {
+                cloneSlashStartedAt += Time.deltaTime;
+                return;
+            }
+
             while (IsCastingCloneSlash && cloneSlashHitIndex < activeCloneSlashTimes.Length &&
                    elapsed >= activeCloneSlashTimes[cloneSlashHitIndex])
             {
                 Vector3 origin = nextClone != null ? nextClone.AttackOrigin : cloneSlashOrigin;
                 if (nextClone != null) nextClone.Impact();
-                StrikeCloneSlash(origin);
+                StrikeCloneSlash(origin, cloneUpgrade?.Id == "HuntingClone" ? huntingDirection : cloneSlashDirection);
+                cloneLastHitOrigin = origin;
                 if (!IsCastingCloneSlash) return;
 
                 float previous = activeCloneSlashTimes[cloneSlashHitIndex++];
@@ -110,7 +164,10 @@ namespace Storybook
                     : null;
             }
 
-            if (elapsed >= cloneSlashCastTime) CancelCloneSlash();
+            if (elapsed < activeCloneCastTime) return;
+            if (cloneUpgrade?.Id == "AfterimageBurst" && cloneSlashHitIndex == activeCloneSlashTimes.Length)
+                ExplodeCloneSlash();
+            CancelCloneSlash();
         }
 
         CloneSlashVisual SpawnCloneSlash(Sprite[] frames, float previousHit, float elapsed, bool renewed)
@@ -120,7 +177,7 @@ namespace Storybook
             Vector3 origin = cloneSlashOrigin + side * SafeCloneOffset(side);
             float hitTime = activeCloneSlashTimes[cloneSlashHitIndex];
             float lead = Mathf.Max(0f, hitTime - previousHit);
-            float fade = Mathf.Min(cloneSlashFadeTime, Mathf.Max(0f, cloneSlashCastTime - hitTime));
+            float fade = Mathf.Min(cloneSlashFadeTime, Mathf.Max(0f, activeCloneCastTime - hitTime));
             var clone = Instantiate(cloneSlashPrefab, origin + Vector3.up * artworkGroundOffset, body.transform.rotation);
             clone.transform.localScale = body.transform.lossyScale;
             clone.Initialize(origin, frames, !renewed && left, cloneSlashOpacity, lead, Mathf.Max(0f, elapsed - previousHit),
@@ -189,7 +246,68 @@ namespace Storybook
         bool BlocksCloneSlash(Collider collider) =>
             !collider.transform.IsChildOf(transform) && collider.GetComponentInParent<AttackTarget>() == null;
 
-        void StrikeCloneSlash(Vector3 origin)
+        bool UpdateHuntingClone()
+        {
+            if (nextClone == null) return true;
+            Vector3 origin = nextClone.AttackOrigin;
+            Vector3 center = origin + Vector3.up * .35f;
+            float closest = 25f;
+            Vector3 aim = Vector3.zero;
+            foreach (var collider in Physics.OverlapSphere(center, 5f, targetMask, QueryTriggerInteraction.Collide))
+            {
+                var candidate = AttackTarget.FromDamageCollider(collider, out bool surface);
+                if (candidate == null || !candidate.CanTakeDamage) continue;
+                Vector3 point = surface ? collider.ClosestPoint(center) : candidate.transform.position;
+                Vector3 offset = Vector3.ProjectOnPlane(point - origin, Vector3.up);
+                float distance = offset.sqrMagnitude;
+                if (distance <= .0001f || distance > closest) continue;
+                closest = distance;
+                aim = offset;
+            }
+            if (aim == Vector3.zero) return true;
+            huntingDirection = aim.normalized;
+            bool canApproach = true;
+            Vector3 targetPoint = origin + aim;
+            float move = Mathf.Min(7f * Time.deltaTime, Mathf.Max(0f, aim.magnitude - cloneSlashRange * .8f));
+            if (move > 0f)
+            {
+                foreach (var hit in Physics.BoxCastAll(center, new Vector3(.16f, .25f, .16f), huntingDirection,
+                    Quaternion.identity, move, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                    if (BlocksCloneSlash(hit.collider)) move = Mathf.Min(move, Mathf.Max(0f, hit.distance - .03f));
+
+                var room = cloneRoom;
+                Vector3 end = origin + huntingDirection * move;
+                canApproach = move > .0001f && (room == null || room.Contains(end));
+                if (canApproach) origin = end;
+            }
+            Sprite[] poses = CloneFrames(huntingDirection, out bool full);
+            nextClone.Aim(origin, huntingDirection, poses, !full && huntingDirection.x < 0f,
+                full, cloneSlashRange, cloneSlashHalfArc);
+            return !canApproach || (targetPoint - origin).sqrMagnitude <= cloneSlashRange * cloneSlashRange;
+        }
+
+        void ExplodeCloneSlash()
+        {
+            const float radius = 2f;
+            Vector3 center = cloneLastHitOrigin + Vector3.up * .4f;
+            cloneSlashHitTargets.Clear();
+            float damage = 2f * attackDamage * cloneSlashDamageMultiplier;
+            bool hitMonster = false;
+            foreach (var collider in Physics.OverlapSphere(center, radius, targetMask, QueryTriggerInteraction.Collide))
+            {
+                var target = AttackTarget.FromDamageCollider(collider, out _);
+                if (target == null || !target.CanTakeDamage || !cloneSlashHitTargets.Add(target)) continue;
+                if (target is MonsterHealth monster)
+                    hitMonster |= monster.ReceivePlayerAttack(damage, cloneLastHitOrigin, AttackRelics);
+                else target.ReceiveDamage(ApplyAttackPower(damage), cloneLastHitOrigin);
+            }
+            if (cloneBurstPrefab == null) cloneBurstPrefab = Resources.Load<CloneAfterimageBurstVisual>("CloneAfterimageBurst");
+            if (cloneBurstPrefab != null) Instantiate(cloneBurstPrefab).Play(center, radius);
+            if (hitMonster && Camera.main is Camera view && view.TryGetComponent(out ClearingCamera feedback))
+                feedback.RequestCloneSlashShake();
+        }
+
+        void StrikeCloneSlash(Vector3 origin, Vector3 direction)
         {
             cloneSlashHitTargets.Clear();
             Vector3 center = origin + Vector3.up * .4f;
@@ -202,7 +320,7 @@ namespace Storybook
                 Vector3 contact = useSurface ? collider.ClosestPoint(center) : target.transform.position;
                 Vector3 offset = Vector3.ProjectOnPlane(contact - origin, Vector3.up);
                 if (offset.sqrMagnitude > cloneSlashRange * cloneSlashRange ||
-                    Vector3.Angle(cloneSlashDirection, offset) > cloneSlashHalfArc)
+                    Vector3.Angle(direction, offset) > cloneSlashHalfArc)
                     continue;
 
                 bool blocked = false;
@@ -236,6 +354,9 @@ namespace Storybook
             foreach (var clone in cloneSlashVisuals)
                 if (clone != null) Destroy(clone.gameObject);
             cloneSlashVisuals.Clear();
+            cloneUpgrade = null;
+            cloneDungeon = null;
+            cloneRoom = null;
         }
     }
 }

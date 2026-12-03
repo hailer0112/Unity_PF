@@ -20,6 +20,46 @@ namespace Storybook
         readonly System.Random fragmentRandom = new(Guid.NewGuid().GetHashCode());
         public long StoryFragments { get; private set; }
         public FairyTaleRelicInventory Relics { get; private set; }
+        readonly TrialSkillUpgrade[] skillUpgrades = new TrialSkillUpgrade[3];
+        internal event System.Action<HudSkill> SkillUpgradeChanged;
+        internal int AzureUpgradeRevision { get; private set; }
+        internal int SkillUpgradeCount { get; private set; }
+
+        internal TrialSkillUpgrade SkillUpgradeFor(HudSkill skill) =>
+            (int)skill >= 0 && (int)skill < skillUpgrades.Length ? skillUpgrades[(int)skill] : null;
+
+        internal bool CanAcquireSkillUpgrade(TrialSkillUpgrade upgrade) =>
+            !IsDead && upgrade != null && (int)upgrade.Skill >= 0 &&
+            (int)upgrade.Skill < skillUpgrades.Length && SkillUpgradeFor(upgrade.Skill) == null;
+
+        internal bool TryAcquireSkillUpgrade(TrialSkillUpgrade upgrade)
+        {
+            if (!CanAcquireSkillUpgrade(upgrade)) return false;
+            SetSkillUpgrade(upgrade.Skill, upgrade);
+            return true;
+        }
+
+        void SetSkillUpgrade(HudSkill skill, TrialSkillUpgrade upgrade)
+        {
+            int slot = (int)skill;
+            var previous = skillUpgrades[slot];
+            if (previous == upgrade) return;
+            if (previous != null) SkillUpgradeCount--;
+            if (upgrade != null) SkillUpgradeCount++;
+            skillUpgrades[slot] = upgrade;
+            if (skill == HudSkill.AzureSlash) AzureUpgradeRevision++;
+            if (skill == HudSkill.Windstep) player.ClearWindstepUpgrade();
+            SkillUpgradeChanged?.Invoke(skill);
+        }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal void SetSkillUpgradeForTesting(HudSkill skill, TrialSkillUpgrade upgrade)
+        {
+            if ((int)skill < 0 || (int)skill >= skillUpgrades.Length ||
+                (upgrade != null && (upgrade.Skill != skill || !upgrade.IsImplemented))) return;
+            SetSkillUpgrade(skill, upgrade);
+        }
+#endif
         internal event Action<int> StoryFragmentsGained;
         public event Action Damaged, Died;
         internal bool ChapterClearProtected { get; set; }
@@ -98,6 +138,7 @@ namespace Storybook
             if (TestInvulnerable || PalaceDeveloperMenu.BlocksGameplay) return false;
 #endif
             if(!isActiveAndEnabled || IsDead || ChapterClearProtected || player.IsInvulnerable || damage<=0 || float.IsNaN(damage) || float.IsInfinity(damage))return false;
+            damage *= player.WindstepDamageMultiplier;
             if (damage >= currentHP && Relics.Consume<DeceiversHeartRelic>() is { } heart)
             {
                 currentHP = Mathf.Max(float.Epsilon, MaxHP * heart.HealthFraction);

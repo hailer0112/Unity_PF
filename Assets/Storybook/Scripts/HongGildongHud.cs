@@ -22,6 +22,8 @@ namespace Storybook
         readonly CanvasGroup[] cooldownFlashes = new CanvasGroup[(int)HudSkill.Dash];
         readonly double[] cooldownFlashEnds = new double[(int)HudSkill.Dash];
         readonly Image[] cooldownMasks = new Image[Keys.Length];
+        readonly Image[] skillIcons = new Image[Keys.Length];
+        Sprite[] baseSkillIcons;
         readonly Text[] cooldownLabels = new Text[Keys.Length];
         readonly Text[] keyLabels = new Text[Keys.Length];
         HongGildong player;
@@ -92,7 +94,10 @@ namespace Storybook
             Pin(seedGrowthNotice.rectTransform, Vector2.up, Vector2.up,
                 new Vector2(20f, -50f - (BarHeight + BarGap) * 2f), new Vector2(265f, 34f));
             seedGrowthNotice.enabled = false;
+            baseSkillIcons = icons;
             BuildSkills(icons);
+            for (int i = 0; i < 3; i++) ApplySkillUpgrade((HudSkill)i);
+            health.SkillUpgradeChanged += ApplySkillUpgrade;
             LateUpdate();
         }
 
@@ -120,6 +125,13 @@ namespace Storybook
             return (fill, label);
         }
 
+        void ApplySkillUpgrade(HudSkill skill)
+        {
+            int slot = (int)skill;
+            var icon = health.SkillUpgradeFor(skill)?.Icon ?? baseSkillIcons[slot];
+            skillIcons[slot].sprite = cooldownMasks[slot].sprite = icon;
+        }
+
         void BuildSkills(Sprite[] icons)
         {
             skillRow = MakeRect("Skill row", canvas.transform);
@@ -132,7 +144,7 @@ namespace Storybook
                 Pin(tile, Vector2.zero, Vector2.zero, new Vector2(SlotSpacing * i + (SlotSpacing - IconSize) * .5f, 0f),
                     new Vector2(IconSize, 88f));
 
-                var art = MakeImage("Pixel art", tile, icons[i], Color.white);
+                var art = skillIcons[i] = MakeImage("Pixel art", tile, icons[i], Color.white);
                 Pin(art.rectTransform, Vector2.up, Vector2.up, Vector2.zero, new Vector2(IconSize, IconSize));
                 art.preserveAspect = true;
 
@@ -310,6 +322,7 @@ namespace Storybook
 
         void OnDestroy()
         {
+            if (health != null) health.SkillUpgradeChanged -= ApplySkillUpgrade;
             if (canvas != null) Destroy(canvas.gameObject);
             if (noticeFont != null) Destroy(noticeFont);
         }

@@ -76,6 +76,7 @@ namespace Storybook
             closedFrame = Time.frameCount;
             Time.timeScale = previousTimeScale;
             CloseRelicSummon();
+            CloseSkillUpgrades();
             menu.SetActive(false);
             if (eventSystem != null) eventSystem.SetActive(false);
         }
@@ -226,6 +227,7 @@ namespace Storybook
             AddButton(panel, "HP", 194, 490, 162, () => ChestTest(() => dungeon.TestChestReward(PalaceChestReward.Health)));
             AddButton(panel, "MP", 394, 490, 162, () => ChestTest(() => dungeon.TestChestReward(PalaceChestReward.Mana)));
             AddButton(panel, "유물 소환", 564, 490, 162, OpenRelicSummon);
+            AddButton(panel, "스킬 강화", 564, 568, 162, OpenSkillUpgrades);
             AddButton(panel, "파편 꾸러미 생성", 24, 568, 162,
                 () => ChestTest(() => dungeon.TestRewardPickup(PalaceChestReward.Fragments)));
             AddButton(panel, "생명의 구슬 생성", 194, 568, 162,

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1000
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1001}
+  - component: {fileID: 1002}
+  m_Layer: 0
+  m_Name: AzureSlashBurst
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &1001
+Transform:
+  m_GameObject: {fileID: 1000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 0}
+--- !u!114 &1002
+MonoBehaviour:
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: bb30817156b74e509ddf67868e9d6952, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Storybook.AzureSlashBurstVisual
+  frames:
+  - {fileID: 1343172438, guid: 83b63fe572d34ac4811d2b9f5e0a021c, type: 3}
+  - {fileID: 1389328290, guid: 83b63fe572d34ac4811d2b9f5e0a021c, type: 3}
+  - {fileID: -523584915, guid: 83b63fe572d34ac4811d2b9f5e0a021c, type: 3}
+  - {fileID: 500476928, guid: 83b63fe572d34ac4811d2b9f5e0a021c, type: 3}
+  - {fileID: -1470835115, guid: 83b63fe572d34ac4811d2b9f5e0a021c, type: 3}
+  - {fileID: -1752411074, guid: 83b63fe572d34ac4811d2b9f5e0a021c, type: 3}
+  paintedRadius: 41

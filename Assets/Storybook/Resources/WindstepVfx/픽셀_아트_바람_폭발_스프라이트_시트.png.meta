@@ -1,0 +1,410 @@
+fileFormatVersion: 2
+guid: bee52c616abb4da483353a022713bfeb
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 12
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMasterTextureLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 512
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Server
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: iPhone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Windows Store Apps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Frame_00
+      rect: {serializedVersion: 2, x: 0, y: 768, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 0e274f201b4f4fe98e07892341e4dd65
+      internalID: 700000000
+    - serializedVersion: 2
+      name: Frame_01
+      rect: {serializedVersion: 2, x: 256, y: 768, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: f3dfd25d21784fa7bf8592bf7da93af5
+      internalID: 700000001
+    - serializedVersion: 2
+      name: Frame_02
+      rect: {serializedVersion: 2, x: 512, y: 768, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 2e69bc89155d42819099b17c4ce74ac7
+      internalID: 700000002
+    - serializedVersion: 2
+      name: Frame_03
+      rect: {serializedVersion: 2, x: 768, y: 768, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 52f12f00311745ee917aa12fe4e45aad
+      internalID: 700000003
+    - serializedVersion: 2
+      name: Frame_04
+      rect: {serializedVersion: 2, x: 1024, y: 768, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 1d1535f761e64f11bb1042ff89c181bb
+      internalID: 700000004
+    - serializedVersion: 2
+      name: Frame_05
+      rect: {serializedVersion: 2, x: 1280, y: 768, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 8b5febfc698c49ce864b6ed28872cfe5
+      internalID: 700000005
+    - serializedVersion: 2
+      name: Frame_06
+      rect: {serializedVersion: 2, x: 0, y: 512, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 93d8fc01b0d340e992864125c040567e
+      internalID: 700000006
+    - serializedVersion: 2
+      name: Frame_07
+      rect: {serializedVersion: 2, x: 256, y: 512, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 90890f9549d34a16aa23600aa5d87181
+      internalID: 700000007
+    - serializedVersion: 2
+      name: Frame_08
+      rect: {serializedVersion: 2, x: 512, y: 512, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 07a08637e3b54036aee5ba787786c68c
+      internalID: 700000008
+    - serializedVersion: 2
+      name: Frame_09
+      rect: {serializedVersion: 2, x: 768, y: 512, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 3ad9ecb093ae47658b4d90d74c2c733f
+      internalID: 700000009
+    - serializedVersion: 2
+      name: Frame_10
+      rect: {serializedVersion: 2, x: 1024, y: 512, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 490945ec3bba44a7b698d86383ffaeea
+      internalID: 700000010
+    - serializedVersion: 2
+      name: Frame_11
+      rect: {serializedVersion: 2, x: 1280, y: 512, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: f1f16ec6563e442da2587ee000b75408
+      internalID: 700000011
+    - serializedVersion: 2
+      name: Frame_12
+      rect: {serializedVersion: 2, x: 0, y: 256, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 9fa7a1de287244a7a76ba58a12b6be4c
+      internalID: 700000012
+    - serializedVersion: 2
+      name: Frame_13
+      rect: {serializedVersion: 2, x: 256, y: 256, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 279dd6f5cc3842db80b6d2234655b374
+      internalID: 700000013
+    - serializedVersion: 2
+      name: Frame_14
+      rect: {serializedVersion: 2, x: 512, y: 256, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 39bfe938b54a48c2aed9f07c62c27e88
+      internalID: 700000014
+    - serializedVersion: 2
+      name: Frame_15
+      rect: {serializedVersion: 2, x: 768, y: 256, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: cf059f96e2834603b2afbb02dadfeb4d
+      internalID: 700000015
+    - serializedVersion: 2
+      name: Frame_16
+      rect: {serializedVersion: 2, x: 1024, y: 256, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 242526d2de644a0086a08a379ec82314
+      internalID: 700000016
+    - serializedVersion: 2
+      name: Frame_17
+      rect: {serializedVersion: 2, x: 1280, y: 256, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: a6c49405ec7248f495fbc28e3c626840
+      internalID: 700000017
+    - serializedVersion: 2
+      name: Frame_18
+      rect: {serializedVersion: 2, x: 0, y: 0, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 48f4849d995945469d4ff5e1966cec74
+      internalID: 700000018
+    - serializedVersion: 2
+      name: Frame_19
+      rect: {serializedVersion: 2, x: 256, y: 0, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 0b3738d3832d4d70b4b683d298490c3a
+      internalID: 700000019
+    - serializedVersion: 2
+      name: Frame_20
+      rect: {serializedVersion: 2, x: 512, y: 0, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 67e44ffc5d60476a8089296628840217
+      internalID: 700000020
+    - serializedVersion: 2
+      name: Frame_21
+      rect: {serializedVersion: 2, x: 768, y: 0, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 4fd0c019942c43e89c92a93f860ff5d7
+      internalID: 700000021
+    - serializedVersion: 2
+      name: Frame_22
+      rect: {serializedVersion: 2, x: 1024, y: 0, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: c40c63b92c8846288179eaa63a61dc11
+      internalID: 700000022
+    - serializedVersion: 2
+      name: Frame_23
+      rect: {serializedVersion: 2, x: 1280, y: 0, width: 256, height: 256}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: e7b064bb59904c03b636bb6a1d51f190
+      internalID: 700000023
+    outline: []
+    physicsShape: []
+    secondaryTextures: []
+    nameFileIdTable:
+      Frame_00: 700000000
+      Frame_01: 700000001
+      Frame_02: 700000002
+      Frame_03: 700000003
+      Frame_04: 700000004
+      Frame_05: 700000005
+      Frame_06: 700000006
+      Frame_07: 700000007
+      Frame_08: 700000008
+      Frame_09: 700000009
+      Frame_10: 700000010
+      Frame_11: 700000011
+      Frame_12: 700000012
+      Frame_13: 700000013
+      Frame_14: 700000014
+      Frame_15: 700000015
+      Frame_16: 700000016
+      Frame_17: 700000017
+      Frame_18: 700000018
+      Frame_19: 700000019
+      Frame_20: 700000020
+      Frame_21: 700000021
+      Frame_22: 700000022
+      Frame_23: 700000023

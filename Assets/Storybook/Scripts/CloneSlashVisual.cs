@@ -34,6 +34,23 @@ namespace Storybook
             Update();
         }
 
+        internal void Aim(Vector3 origin, Vector3 direction, Sprite[] poses, bool flip, bool usesRenewed,
+            float range, float halfArc)
+        {
+            transform.position += origin - AttackOrigin;
+            AttackOrigin = origin;
+            frames = poses;
+            renewed = usesRenewed;
+            body.flipX = flip;
+            for (int i = 0; i < sweep.positionCount; i++)
+            {
+                float angle = Mathf.Lerp(-halfArc, halfArc, i / (sweep.positionCount - 1f));
+                Vector3 radial = Quaternion.AngleAxis(angle, Vector3.up) * direction;
+                sweep.SetPosition(i, origin + Vector3.up * .3f + radial * range);
+            }
+        }
+
+
         public void Impact()
         {
             impacted = true;

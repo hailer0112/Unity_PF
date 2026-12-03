@@ -18,13 +18,13 @@ namespace Storybook
         PlayerHealth owner;
         HongGildong player;
         float previousTimeScale;
-        bool tabHeld;
+        bool tabHeld, showSkillUpgrades;
         int selected;
         Vector2 scroll;
         Font font;
-        GUIStyle title, body, heading, right;
+        GUIStyle body, heading, right;
 
-        internal static bool BlocksGameplay => active != null || closedFrame == Time.frameCount || PauseMenu.BlocksGameplay;
+        internal static bool BlocksGameplay => active != null || closedFrame == Time.frameCount || PauseMenu.BlocksGameplay || TrialUpgradePanel.BlocksGameplay;
 
         internal void Initialize(PlayerHealth health)
         {
@@ -48,7 +48,7 @@ namespace Storybook
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (PalaceDeveloperMenu.BlocksGameplay) return false;
 #endif
-            return !PauseMenu.BlocksGameplay && player != null && player.isActiveAndEnabled && owner.isActiveAndEnabled && !owner.IsDead &&
+            return !PauseMenu.BlocksGameplay && !TrialUpgradePanel.BlocksGameplay && player != null && player.isActiveAndEnabled && owner.isActiveAndEnabled && !owner.IsDead &&
                 !StorybookTransition.IsBusy && !NpcDialogue.BlocksInteraction;
         }
 
@@ -104,7 +104,15 @@ namespace Storybook
             var relics = owner.Relics.Owned;
             selected = Mathf.Clamp(selected, 0, Mathf.Max(0, relics.Count - 1));
             Frame(new Rect(0, 0, width, height), Gold, Panel);
-            GUI.Label(new Rect(27, 15, 520, 44), "동화 유물", title);
+            if (GUI.Button(new Rect(27, 17, 126, 36), "동화 유물", showSkillUpgrades ? body : heading))
+                showSkillUpgrades = false;
+            if (GUI.Button(new Rect(162, 17, 126, 36), "스킬 강화", showSkillUpgrades ? heading : body))
+                showSkillUpgrades = true;
+            if (showSkillUpgrades)
+            {
+                DrawSkillUpgrades(width, height);
+                return;
+            }
             GUI.Label(new Rect(width - 142, 19, 114, 36), $"{relics.Count} / {FairyTaleRelicInventory.Capacity}", right);
             Fill(new Rect(25, 68, width - 50, 1), Gold);
 
@@ -131,6 +139,25 @@ namespace Storybook
             else
                 DrawDetail(detail, relics[selected]);
 
+            GUI.Label(new Rect(27, height - 48, width - 54, 32), "TAB - 닫기", body);
+        }
+
+        void DrawSkillUpgrades(float width, float height)
+        {
+            Fill(new Rect(25, 68, width - 50, 1), Gold);
+            int row = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                var upgrade = owner.SkillUpgradeFor((HudSkill)i);
+                if (upgrade == null) continue;
+                var bounds = new Rect(27, 86 + row++ * 105, width - 54, 94);
+                Frame(bounds, Gold, Well);
+                DrawIcon(upgrade.Icon, new Rect(bounds.x + 12, bounds.y + 9, 72, 76));
+                GUI.Label(new Rect(bounds.x + 98, bounds.y + 10, bounds.width - 112, 34),
+                    upgrade.SkillLabel + "   " + upgrade.Name, heading);
+                GUI.Label(new Rect(bounds.x + 98, bounds.y + 48, bounds.width - 112, 33), upgrade.Description, body);
+            }
+            if (row == 0) GUI.Label(new Rect(30, 99, width - 60, 34), "획득한 스킬 강화가 없습니다.", body);
             GUI.Label(new Rect(27, height - 48, width - 54, 32), "TAB - 닫기", body);
         }
 
@@ -168,7 +195,7 @@ namespace Storybook
 
         float TextHeight(string text, float width) => Mathf.Ceil(body.CalcHeight(new GUIContent(text), width)) + 3f;
 
-        static void DrawIcon(Sprite sprite, Rect bounds)
+        internal static void DrawIcon(Sprite sprite, Rect bounds)
         {
             if (sprite == null) return;
             Vector4 uv = DataUtility.GetOuterUV(sprite);
@@ -190,7 +217,6 @@ namespace Storybook
             };
             if (font != null) body.font = font;
             heading = new GUIStyle(body) { fontSize = 23, fontStyle = FontStyle.Bold };
-            title = new GUIStyle(heading) { fontSize = 30, normal = { textColor = Gold } };
             right = new GUIStyle(body) { alignment = TextAnchor.MiddleRight, fontSize = 21, normal = { textColor = Muted } };
         }
 

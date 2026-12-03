@@ -140,6 +140,27 @@ namespace Storybook
             return KeepInRoom(away * distance);
         }
 
+        Vector3 windPressureVelocity;
+        float windPressureRemaining;
+
+        internal void BeginWindPressure(Vector3 offset, float duration)
+        {
+            if (!health.CanTakeDamage || !controller.enabled || duration <= 0f) return;
+            windPressureVelocity = offset / duration;
+            windPressureRemaining = duration;
+        }
+
+        internal void CancelWindPressure() => windPressureRemaining = 0f;
+
+        bool TickWindPressure()
+        {
+            if (windPressureRemaining <= 0f || !controller.enabled) return false;
+            float time = Mathf.Min(Time.deltaTime, windPressureRemaining);
+            var hit = controller.Move(KeepInRoom(windPressureVelocity * time));
+            windPressureRemaining -= time;
+            if ((hit & CollisionFlags.Sides) != 0) CancelWindPressure();
+            return true;
+        }
         bool CanRecoil() => this switch
         {
             CrabSoldierAI crab => crab.CurrentState is CrabSoldierAI.State.Idle or CrabSoldierAI.State.Chase,
@@ -174,6 +195,7 @@ namespace Storybook
         protected virtual void OnDisable()
         {
             recoilUntil = nextRecoilAt = 0d;
+            CancelWindPressure();
             ActiveMonsters.Remove(this);
             health.Died -= OnDeath;
             ResetTrackingAndAction(health.IsDead);
@@ -187,6 +209,8 @@ namespace Storybook
                 ResetTrackingAndAction(false);
                 return;
             }
+
+            if (TickWindPressure()) return;
 
             double now = ActionTime;
             double remaining = System.Math.Min(now, recoilUntil) - System.Math.Max(recoilStartedAt, now - Time.deltaTime);
@@ -211,7 +235,11 @@ namespace Storybook
         protected abstract void TickBehavior();
         protected abstract void ResetBehavior(bool dead);
 
-        void OnDeath() => ResetTrackingAndAction(true);
+        void OnDeath()
+        {
+            CancelWindPressure();
+            ResetTrackingAndAction(true);
+        }
 
         void ResetTrackingAndAction(bool dead)
         {

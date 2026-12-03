@@ -47,6 +47,9 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Storybook.TrialRoomAltar
   interactionRange: 1.35
+  rewardCrystal: {fileID: 21300000, guid: cf402531ff0d4e9c859ceb9e885efdc3, type: 3}
+  crystalBreakEffect: {fileID: 8378648546881499446, guid: 867c572a5be680d42a042d2349f10143, type: 3}
+  crystalBreakSound: {fileID: 8300000, guid: bdaba06d31364c6e80220d056b7a8a6d, type: 3}
 --- !u!65 &9000000000000000001
 BoxCollider:
   m_ObjectHideFlags: 0

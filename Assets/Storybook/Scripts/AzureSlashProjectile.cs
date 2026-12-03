@@ -9,10 +9,22 @@ namespace Storybook
         readonly HashSet<AttackTarget> hitTargets = new HashSet<AttackTarget>();
         Transform owner;
         HongGildong attacker;
+        PlayerHealth upgradeOwner;
+        int upgradeRevision;
         Vector3 castOrigin;
         float remainingDistance;
         float speed;
         float damage;
+        float returnDamage, life, burstRadius, burstDamage;
+        enum FlightState { Outbound, Returning, Expired }
+        FlightState flight;
+        bool canReturn, burstTriggered;
+        float returnLifetime;
+        PalaceDungeon launchDungeon;
+        PalaceDungeonRoom launchRoom;
+        Collider turnWall;
+        Vector3 turnNormal, turnPoint;
+        static AzureSlashBurstVisual burstPrefab;
         LayerMask targetMask;
         Vector3 halfExtents;
         Transform spriteVisual;
@@ -23,7 +35,8 @@ namespace Storybook
         ClearingCamera hitCamera;
 
         public static void Launch(Transform owner, Vector3 direction, float range, float speed,
-            float width, float damage, LayerMask targetMask, Sprite sprite = null, bool pointsLeft = false, Camera camera = null)
+            float width, float damage, LayerMask targetMask, Sprite sprite = null, bool pointsLeft = false, Camera camera = null,
+            float returnDamage = 0f, float life = 0f, float burstRadius = 0f, float burstDamage = 0f, PlayerHealth upgradeOwner = null)
         {
             var root = new GameObject("Azure Slash");
             root.transform.SetPositionAndRotation(owner.position + Vector3.up * .42f,
@@ -31,12 +44,25 @@ namespace Storybook
 
             var projectile = root.AddComponent<AzureSlashProjectile>();
             projectile.owner = owner;
+            projectile.upgradeOwner = upgradeOwner;
+            if (upgradeOwner != null) projectile.upgradeRevision = upgradeOwner.AzureUpgradeRevision;
             owner.TryGetComponent(out projectile.attacker);
             if (camera != null) camera.TryGetComponent(out projectile.hitCamera);
             projectile.castOrigin = owner.position;
             projectile.remainingDistance = range;
             projectile.speed = speed;
             projectile.damage = damage;
+            projectile.returnDamage = returnDamage;
+            projectile.canReturn = life > 0f;
+            if (projectile.canReturn)
+            {
+                projectile.returnLifetime = life;
+                projectile.life = Mathf.Max(life, range / Mathf.Max(speed, .01f) + .25f);
+                projectile.launchDungeon = FindAnyObjectByType<PalaceDungeon>();
+                projectile.launchRoom = projectile.launchDungeon != null ? projectile.launchDungeon.Current : null;
+            }
+            projectile.burstRadius = burstRadius;
+            projectile.burstDamage = burstDamage;
             projectile.targetMask = targetMask;
             projectile.halfExtents = new Vector3(width * .5f, .25f, .04f);
             if (sprite != null) projectile.CreateSpriteVisual(width, sprite, pointsLeft);
@@ -47,61 +73,138 @@ namespace Storybook
 
         void Advance(float deltaTime)
         {
-            float step = Mathf.Min(speed * deltaTime, remainingDistance);
-            if (step <= 0f) return;
+            if (flight == FlightState.Expired) return;
+            if (owner == null || (upgradeOwner != null && upgradeOwner.AzureUpgradeRevision != upgradeRevision) ||
+                (canReturn && (!owner.gameObject.activeInHierarchy ||
+                    (upgradeOwner != null && upgradeOwner.IsDead) || StorybookTransition.IsBusy ||
+                    (launchDungeon != null && launchDungeon.Current != launchRoom))))
+            {
+                Expire();
+                return;
+            }
+            if (deltaTime <= 0f) return;
+            if (canReturn && (life -= deltaTime) <= 0f) { Expire(); return; }
 
             Vector3 direction = transform.forward;
+            float available = remainingDistance;
+            if (flight == FlightState.Returning)
+            {
+                Vector3 toOwner = owner.position + Vector3.up * .42f - transform.position;
+                available = toOwner.magnitude;
+                if (available <= .05f) { Expire(); return; }
+                direction = toOwner / available;
+                transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
+            }
+            float step = Mathf.Min(speed * deltaTime, available);
+            if (step <= 0f) return;
             var hits = Physics.BoxCastAll(transform.position, halfExtents, direction,
                 transform.rotation, step, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
 
-            // Resolve the nearest wall before applying hits, since cast results have no ordering.
             float wallDistance = float.PositiveInfinity;
+            RaycastHit nearestWall = default;
             foreach (RaycastHit hit in hits)
             {
                 if (hit.collider.isTrigger || hit.collider.transform.IsChildOf(owner)) continue;
-                if (hit.collider.GetComponentInParent<AttackTarget>() == null)
-                    wallDistance = Mathf.Min(wallDistance, hit.distance);
+                if (hit.collider.GetComponentInParent<AttackTarget>() != null || hit.distance >= wallDistance) continue;
+                if (flight == FlightState.Returning && hit.collider == turnWall && hit.distance <= .025f &&
+                    (transform.position - turnPoint).sqrMagnitude < .36f && Vector3.Dot(direction, turnNormal) > 0f)
+                    continue;
+                wallDistance = hit.distance;
+                nearestWall = hit;
             }
 
+            if (burstRadius > 0f && !burstTriggered)
+                System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
             foreach (RaycastHit hit in hits)
             {
                 if (hit.distance >= wallDistance || hit.collider.transform.IsChildOf(owner) ||
-                    (targetMask.value & (1 << hit.collider.gameObject.layer)) == 0)
-                    continue;
-
+                    (targetMask.value & (1 << hit.collider.gameObject.layer)) == 0) continue;
                 var target = AttackTarget.FromDamageCollider(hit.collider, out _);
                 if (target == null || !target.CanTakeDamage || !hitTargets.Add(target)) continue;
 
-                var relics = attacker != null ? attacker.AttackRelics : null;
                 Vector3 contact = hit.distance > 0f ? hit.point : hit.collider.ClosestPoint(transform.position);
-                if (target is MonsterHealth monster)
-                {
-                    if (monster.HasSkillHitFeedback)
-                    {
-                        monster.ReceiveSkillDamage(damage, castOrigin, SkillHit.AzureSlash, contact, hitCamera, relics);
-                        continue;
-                    }
-                    monster.ReceivePlayerAttack(damage, castOrigin, relics);
-                }
-                else target.ReceiveDamage(attacker != null ? attacker.ApplyAttackPower(damage) : damage, castOrigin);
-                if (target is not MonsterHealth { HasDefeatPresentation: true })
-                    PlayImpact(contact);
+                DealDamage(target, flight == FlightState.Returning ? damage * returnDamage : damage, contact, true);
+                if (burstRadius > 0f && !burstTriggered) Burst(contact, target);
             }
 
-            float travelled = Mathf.Min(step, wallDistance);
+            bool hitWall = wallDistance <= step;
+            float travelled = hitWall && canReturn && flight == FlightState.Outbound
+                ? Mathf.Max(0f, wallDistance - .025f)
+                : Mathf.Min(step, wallDistance);
             transform.position += direction * travelled;
             remainingDistance -= travelled;
-            if (spriteVisual != null) UpdateSpriteLength();
-            if (wallDistance <= step || remainingDistance <= .0001f)
-                Destroy(gameObject);
+            if (spriteVisual != null && flight == FlightState.Outbound) UpdateSpriteLength();
+
+            if (flight == FlightState.Outbound && (hitWall || remainingDistance <= .0001f))
+            {
+                if (canReturn)
+                {
+                    turnWall = nearestWall.collider;
+                    turnNormal = nearestWall.normal;
+                    turnPoint = transform.position;
+                    BeginReturn();
+                }
+                else Expire();
+            }
+            else if (flight == FlightState.Returning && (hitWall || step >= available))
+                Expire();
         }
 
+        void BeginReturn()
+        {
+            flight = FlightState.Returning;
+            life = returnLifetime;
+            hitTargets.Clear();
+            Vector3 direction = owner.position + Vector3.up * .42f - transform.position;
+            if (direction.sqrMagnitude > .0025f)
+                transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
+            if (spriteVisual != null)
+                spriteVisual.localScale = new Vector3(spriteWidthScale, spriteWidthScale, 1f);
+        }
+
+        void Expire()
+        {
+            flight = FlightState.Expired;
+            Destroy(gameObject);
+        }
+        void DealDamage(AttackTarget target, float amount, Vector3 contact, bool feedback)
+        {
+            var relics = attacker != null ? attacker.AttackRelics : null;
+            Vector3 source = flight == FlightState.Returning ? transform.position : castOrigin;
+            if (target is MonsterHealth monster)
+            {
+                if (feedback && monster.HasSkillHitFeedback)
+                {
+                    monster.ReceiveSkillDamage(amount, source, SkillHit.AzureSlash, contact, hitCamera, relics);
+                    return;
+                }
+                monster.ReceivePlayerAttack(amount, source, relics);
+            }
+            else target.ReceiveDamage(attacker != null ? attacker.ApplyAttackPower(amount) : amount, source);
+            if (feedback && target is not MonsterHealth { HasDefeatPresentation: true }) PlayImpact(contact);
+        }
+
+        void Burst(Vector3 contact, AttackTarget first)
+        {
+            burstTriggered = true;
+            var affected = new HashSet<AttackTarget> { first };
+            if (first.CanTakeDamage) DealDamage(first, damage * burstDamage, contact, false);
+            foreach (var collider in Physics.OverlapSphere(contact, burstRadius, targetMask, QueryTriggerInteraction.Collide))
+            {
+                if (collider.transform.IsChildOf(owner)) continue;
+                var target = AttackTarget.FromDamageCollider(collider, out _);
+                if (target == null || !target.CanTakeDamage || !affected.Add(target)) continue;
+                DealDamage(target, damage * burstDamage, contact, false);
+            }
+            if (burstPrefab == null) burstPrefab = Resources.Load<AzureSlashBurstVisual>("AzureSlashBurst");
+            if (burstPrefab != null)
+                Instantiate(burstPrefab).Play(contact + Vector3.up * .02f, burstRadius);
+        }
         static void PlayImpact(Vector3 contact)
         {
             if (impactPrefab == null) impactPrefab = Resources.Load<ParticleSystem>("AzureSlashImpact");
             if (impactPrefab != null) Instantiate(impactPrefab, contact, Quaternion.identity);
         }
-
         void CreateSpriteVisual(float width, Sprite sprite, bool pointsLeft)
         {
             var renderer = new GameObject("Piercing slash sprite").AddComponent<SpriteRenderer>();

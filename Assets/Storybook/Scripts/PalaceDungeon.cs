@@ -64,10 +64,11 @@ namespace Storybook
         {
             get
             {
-                if (!CanUseRoomObject() || Current.TrialAltar == null ||
-                    !Current.TrialAltar.InRange(player.transform.position)) return null;
-                if (Current.TrialRewardAvailable) return "시련 완료 - 보상 획득 가능";
-                return Current.CanStartTrial ? "F - 시련 시작" : null;
+                if (!CanUseRoomObject()) return null;
+                Vector3 position = player.transform.position;
+                if (Current.TrialRewardAvailable && Current.TrialCrystal != null && Current.TrialCrystal.InRange(position))
+                    return health.SkillUpgradeCount < 3 ? "F — 침식의 결정 파괴" : "모든 대상 스킬 강화 완료";
+                return Current.CanStartTrial && Current.TrialAltar.InRange(position) ? "F - 시련 시작" : null;
             }
         }
         internal string ChestPrompt
@@ -298,8 +299,15 @@ namespace Storybook
                 TryInteractWithChest();
         }
 
-        bool TryInteractWithTrialAltar() =>
-            CanUseRoomObject() && Current.CanStartTrial && Current.TrialAltar.TryInteract(player);
+        bool TryInteractWithTrialAltar()
+        {
+            if (!CanUseRoomObject()) return false;
+            if (Current.CanStartTrial) return Current.TrialAltar.TryInteract(player);
+            if (!Current.TrialRewardAvailable || health.SkillUpgradeCount >= 3 || Current.TrialCrystal == null ||
+                !Current.TrialCrystal.InRange(player.transform.position)) return false;
+            if (!TryGetComponent(out TrialUpgradePanel menu)) menu = gameObject.AddComponent<TrialUpgradePanel>();
+            return menu.Open(this, Current, health);
+        }
 
         bool TryInteractWithTreasureChest()
         {
@@ -378,6 +386,7 @@ namespace Storybook
         void ReplaceFloor(int floor)
         {
             player.CancelCurseDashForRoomChange();
+            player.ClearWindstepUpgrade();
             shopPresentation.SetShop(null);
             chestResultUntil = 0d;
             Current = null;
@@ -432,6 +441,7 @@ namespace Storybook
             {
                 if (Current?.Layout.Type == PalaceRoomType.Merchant) chestResultUntil = 0d;
                 player.CancelCurseDashForRoomChange();
+                player.ClearWindstepUpgrade();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 if (!InTestSpecialRoom && !IsTemporaryTestRoom(room))
                     RemoveTestMonster();
