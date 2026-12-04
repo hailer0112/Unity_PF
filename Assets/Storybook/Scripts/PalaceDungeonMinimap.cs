@@ -72,7 +72,6 @@ namespace Storybook
 
         const float TravelFadeSeconds = .3f;
         static readonly Color TravelReady = new(.32f, .81f, .87f);
-        static readonly Color Unexplored = new(.13f, .18f, .22f);
         static PalaceDungeonMinimap openMap;
         static int mapClosedFrame = -1;
         internal static bool FullMapBlocksGameplay => openMap != null || mapClosedFrame == Time.frameCount;
@@ -364,18 +363,15 @@ namespace Storybook
             GUI.Label(new Rect(map.x, map.y + 5f, map.width, 20f),
                 dungeon.IsBossFloor ? "용왕 구역 지도" : $"용궁 · {dungeon.Floor}구역 지도", label);
 
+            // Like the minimap, only rooms seen from a visited room (and their links) are revealed.
             foreach (var (first, second, line) in links)
             {
-                bool discovered = discoveredLinks.Contains(LinkKey(first.Layout.Id, second.Layout.Id));
-                Fill(line, discovered ? first.Visited && second.Visited ? Visited : Unvisited : Unexplored);
+                if (!discoveredLinks.Contains(LinkKey(first.Layout.Id, second.Layout.Id))) continue;
+                Fill(line, first.Visited && second.Visited ? Visited : Unvisited);
             }
             foreach (var (room, tile) in tiles)
             {
-                if (!IsVisible(room))
-                {
-                    Fill(tile, Unexplored);
-                    continue;
-                }
+                if (!IsVisible(room)) continue;
                 bool available = dungeon.CanFastTravelTo(room);
                 Color? border = available ? (tile.Contains(pointer) ? Ink : TravelReady) : null;
                 DrawRoomTile(room, tile, border);
