@@ -66,14 +66,9 @@ namespace Storybook
         [SerializeField, Min(0f)] float azureSlashCastTime = .3f;
         [SerializeField] Sprite[] azureSlashFrames = new Sprite[16];
         [SerializeField] Sprite azureSlashProjectileRight, azureSlashProjectileLeft;
-        [Header("Move Marker")]
-        [SerializeField, Min(.01f)] float markerRadius = .22f;
-        [SerializeField, Min(.001f)] float markerWidth = .035f;
-        [SerializeField, Min(.001f)] float markerHeight = .025f;
-        [SerializeField] Color markerColor = new Color(.25f, 1f, .65f, .9f);
-        [SerializeField] Material markerMaterial;
 
-        const float Windup = .12f, ContactEnd = .29f, RecoveryEnd = .42f;
+        const float Windup = .10f, ContactEnd = .22f, RecoveryEnd = .42f;
+        const float SwingMovementFraction = .30f;
         const float KnockbackSpeed = 8f;
         const double CombatStanceDuration = 20d;
         const int SheatheFramesPerDirection = 4;
@@ -94,10 +89,10 @@ namespace Storybook
         Vector3 knockbackDirection;
         float knockbackRemaining;
         InputAction move, point, strike, dash, azureSlash;
-        Vector3 facing = new Vector3(.8f, 0f, -.6f), slashDirection;
-        const float WalkCycleDistance = 1.3f, RunCycleDistance = 1.7f, ArrivalTolerance = .015f;
-        Vector3? destination;
-        LineRenderer moveMarker;
+        static readonly Vector3 InitialFacing = new(.8f, 0f, -.6f);
+        Vector3 facing = InitialFacing, slashDirection;
+        const float WalkCycleDistance = 1.3f, RunCycleDistance = 1.7f;
+        Vector3 moveDirection, lastMoveDirection;
         Vector3 dashDirection;
         CursedFootstepsTrail cursedFootsteps;
         float dashTimeLeft;
@@ -105,16 +100,28 @@ namespace Storybook
         DeathDeceptionVisual deathDeceptionVisual;
         PrimordialSeedVisual seedGrowthVisual;
         float attackTime = RecoveryEnd, gaitPhase;
+        float cancelledSwingTimeLeft;
         double azureSlashStartedAt, azureSlashReadyAt;
         Vector3 azureSlashDirection;
-        bool back, left, attackBack, attackLeft;
+        bool back, left;
+        enum SwingFacing { Front, Left, Right, Back }
+        SwingFacing attackFacing;
         readonly HashSet<AttackTarget> hitThisSwing = new HashSet<AttackTarget>();
-        float SweepSign => attackLeft == attackBack ? -1f : 1f;
+        enum BasicSwing { Horizontal, Reverse, Rising, Descending, Count }
+        const float ComboInputWindow = 2f;
+        static readonly int[] DescendingFrameOrder = { 0, 1, 2, 2, 3, 3 };
+        static Sprite[] reverseSwingFrames, risingSwingFrames, descendingSwingFrames;
+        BasicSwing activeSwing, nextSwing;
+        double comboDeadline;
+
+        Sprite[] activeSwingFrames;
+        float SweepSign => (attackFacing is SwingFacing.Left or SwingFacing.Back ? 1f : -1f) * (activeSwing is BasicSwing.Reverse or BasicSwing.Descending ? -1f : 1f);
         public bool Attacking => attackTime < RecoveryEnd;
         public bool IsCastingAzureSlash { get; private set; }
-        public bool HasMoveDestination => destination.HasValue;
+        public bool HasMoveDestination => moveDirection.sqrMagnitude > 0f;
         internal Rect MovementBounds => movementBounds;
         Rect? dungeonMovementBounds;
+        Rect ActiveMovementBounds => dungeonMovementBounds ?? movementBounds;
 
         internal void PlaceInDungeon(Vector3 position, Rect bounds)
         {
@@ -129,6 +136,17 @@ namespace Storybook
             transform.position = position + Vector3.up * .025f;
             controller.enabled = true;
         }
+        internal void PlaceForFastTravel(Vector3 position)
+        {
+            if (Attacking) CancelSwingForDash();
+            if (IsCastingCloneSlash) CancelCloneSlash();
+            IsCastingAzureSlash = false;
+            IsCastingSwordTyphoon = false;
+            dashTimeLeft = knockbackRemaining = 0f;
+            InterruptSheathing();
+            PlaceInDungeon(position, ActiveMovementBounds);
+        }
+
         public bool IsDashing => dashTimeLeft > 0f;
         internal bool CanPurchaseFromShop => isActiveAndEnabled && knockbackRemaining <= 0f &&
             !IsDashing && !Attacking && !IsCastingAzureSlash && !IsCastingCloneSlash && !IsCastingSwordTyphoon;
@@ -153,19 +171,21 @@ namespace Storybook
             gameObject.AddComponent<PauseMenu>();
             idleVisual = body.GetComponent<HongGildongIdleVisual>();
             InitializeMana();
-            move = new InputAction("Move To", InputActionType.Button, "<Mouse>/rightButton");
+            move = new InputAction("Move", InputActionType.Value);
+            move.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
             point = new InputAction("Aim", InputActionType.PassThrough, "<Mouse>/position");
             strike = new InputAction("Slash", InputActionType.Button, "<Mouse>/leftButton");
             dash = new InputAction("Dash", InputActionType.Button, "<Keyboard>/space");
-            azureSlash = new InputAction("Azure Slash", InputActionType.Button, "<Keyboard>/q");
+            azureSlash = new InputAction("Azure Slash", InputActionType.Button, "<Mouse>/rightButton");
             InitializeCloneSlashInput();
             InitializeWindstepInput();
-            swordTyphoonInput = new InputAction("Sword Typhoon", InputActionType.Button, "<Keyboard>/r");
+            swordTyphoonInput = new InputAction("Sword Typhoon", InputActionType.Button, "<Keyboard>/q");
             var bladeVisual = body.gameObject.AddComponent<HongGildongBladeVisual>();
             bladeVisual.Bind(runFront != null && runFront.Length > 1 ? runFront[1] : null,
                 runBack != null && runBack.Length > 1 ? runBack[1] : null);
             bladeTrail.enabled = false;
-            CreateMoveMarker();
             if (allowCombat && TryGetComponent<PlayerHealth>(out _)) gameObject.AddComponent<HongGildongHud>();
         }
 
@@ -200,6 +220,9 @@ namespace Storybook
             dashTimeLeft = gaitPhase = knockbackRemaining = 0f;
             invulnerableUntil = 0;
             attackTime = RecoveryEnd;
+            cancelledSwingTimeLeft = 0f;
+            nextSwing = BasicSwing.Horizontal;
+            comboDeadline = 0d;
             bladeTrail.enabled = false;
             if (whiteSweepRenderer != null) whiteSweepRenderer.enabled = false;
         }
@@ -231,7 +254,6 @@ namespace Storybook
             cloneSlashInput.Dispose();
             windstepInput.Dispose();
             swordTyphoonInput.Dispose();
-            if (moveMarker != null) Destroy(moveMarker.gameObject);
             if (whiteSweepMesh != null) Destroy(whiteSweepMesh);
             if (whiteSweepRenderer != null) Destroy(whiteSweepRenderer.gameObject);
         }
@@ -244,8 +266,13 @@ namespace Storybook
 #endif
             Vector2 cursor = point.ReadValue<Vector2>();
             bool acceptInput = knockbackRemaining <= 0f;
+            Vector2 movement = acceptInput ? move.ReadValue<Vector2>() : Vector2.zero;
+            moveDirection = Vector3.ClampMagnitude(new Vector3(movement.x, 0f, movement.y), 1f);
+            if (moveDirection.sqrMagnitude > 0f) lastMoveDirection = moveDirection;
             if (acceptInput && swordTyphoonInput.WasPressedThisFrame()) BeginSwordTyphoon(cursor);
             UpdateWindstep(acceptInput);
+            float attackSpeed = WindstepBasicAttackSpeed;
+            cancelledSwingTimeLeft = Mathf.Max(0f, cancelledSwingTimeLeft - Time.deltaTime * attackSpeed);
             if (IsCastingSwordTyphoon)
             {
                 UpdateSwordTyphoon();
@@ -264,10 +291,8 @@ namespace Storybook
             }
 
             // Actions own movement until they finish; clicks during them are not queued.
-            if (acceptInput && !IsDashing && !Attacking && move.WasPressedThisFrame() && TryGroundPoint(cursor, out Vector3 goal))
-                SetDestination(goal);
-            if (acceptInput && !IsDashing && !Attacking && dash.WasPressedThisFrame() && Time.timeAsDouble >= dashReadyAt)
-                BeginDash(cursor);
+            if (acceptInput && !IsDashing && dash.WasPressedThisFrame() && Time.timeAsDouble >= dashReadyAt)
+                BeginDash(moveDirection);
             if (IsDashing)
             {
                 InterruptSheathing();
@@ -288,22 +313,24 @@ namespace Storybook
                 return;
             }
 
-            if (acceptInput && !Attacking && strike.WasPressedThisFrame()) BeginSwing(cursor);
+            if (acceptInput && !Attacking && cancelledSwingTimeLeft <= 0f && strike.WasPressedThisFrame()) BeginSwing(cursor);
             UpdateWeaponStance();
-            Vector3 offset = Attacking || IsSheathingWeapon ? Vector3.zero : WalkOffset();
-            if (offset.sqrMagnitude > 0f) Face(offset.normalized);
-            float step = EffectiveWalkSpeed * Time.deltaTime;
-            MoveOnGround(Vector3.ClampMagnitude(offset, step));
-            ClearReachedDestination();
+            Vector3 offset = IsSheathingWeapon ? Vector3.zero : moveDirection;
+            float slowedSeconds = Mathf.Min(Time.deltaTime, Mathf.Max(0f, ContactEnd - attackTime) / attackSpeed);
+            float step = EffectiveWalkSpeed * (Time.deltaTime - slowedSeconds * (1f - SwingMovementFraction));
+            MoveOnGround(offset * step);
             if (Attacking)
             {
                 float previousTime = attackTime;
-                attackTime += Time.deltaTime * WindstepBasicAttackSpeed;
+                attackTime += Time.deltaTime * attackSpeed;
                 if (attackTime >= Windup && previousTime < ContactEnd)
                     StrikeTargets(SweepAngle(previousTime), SweepAngle(attackTime));
             }
-            body.flipX = Attacking ? attackLeft : left;
-            body.sprite = Attacking ? SwingPose() : IsSheathingWeapon ? SheathingPose() : TravelPose();
+            bool moving = offset.sqrMagnitude > 0f;
+            bool showSwing = Attacking && (attackTime < ContactEnd || !moving);
+            if (!showSwing && moving) Face(offset.normalized);
+            body.flipX = left;
+            body.sprite = showSwing ? SwingPose() : IsSheathingWeapon ? SheathingPose() : TravelPose();
             body.transform.localPosition = Vector3.up * artworkGroundOffset;
         }
 
@@ -312,7 +339,9 @@ namespace Storybook
             Sprite[] directionalSwing = DirectionalBasicSwingFrames();
             bool showWhiteSweep = attackTime >= Windup && attackTime < ContactEnd &&
                 !IsDashing && !IsCastingAzureSlash && !IsCastingCloneSlash && !IsCastingSwordTyphoon &&
-                body.enabled && directionalSwing != null && body.sprite == directionalSwing[2];
+                body.enabled && (activeSwingFrames != null
+                    ? body.sprite == ComboSwingPose(VisibleSwingTime)
+                    : directionalSwing != null && body.sprite == directionalSwing[2]);
             if (!showWhiteSweep)
             {
                 if (whiteSweepRenderer != null) whiteSweepRenderer.enabled = false;
@@ -321,23 +350,33 @@ namespace Storybook
 
             if (whiteSweepMesh == null) CreateWhiteSweep();
 
-            float head = SweepAngle(attackTime);
+            float visibleTime = VisibleSwingTime;
+            float head = SweepAngle(visibleTime);
             float tail = Mathf.Max(-halfArc, head - 84f);
-            float progress = Mathf.InverseLerp(Windup, ContactEnd, attackTime);
+            float progress = Mathf.InverseLerp(Windup, ContactEnd, visibleTime);
             float opacity = (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.72f, 1f, progress))) *
                 Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .12f, progress));
-            Vector3 height = Vector3.up * .40f;
+
             for (int i = 0; i <= WhiteSweepSegments; i++)
             {
                 float t = i / (float)WhiteSweepSegments;
                 float taper = Mathf.Sin(t * Mathf.PI);
-                Vector3 radial = Quaternion.AngleAxis(Mathf.Lerp(tail, head, t) * SweepSign, Vector3.up) *
+                float angle = Mathf.Lerp(tail, head, t);
+                float sweepProgress = Mathf.InverseLerp(-halfArc, halfArc, angle);
+                float height = activeSwing switch
+                {
+                    BasicSwing.Rising => Mathf.Lerp(.22f, 1.22f, sweepProgress),
+                    BasicSwing.Descending => Mathf.Lerp(1.22f, .22f, sweepProgress),
+                    _ => .40f
+                };
+                Vector3 raised = Vector3.up * height;
+                Vector3 radial = Quaternion.AngleAxis(angle * SweepSign, Vector3.up) *
                     slashDirection;
                 int index = i * 3;
                 float width = reach * (.04f + .25f * taper);
-                whiteSweepVertices[index] = transform.InverseTransformVector(height + radial * (reach - width));
-                whiteSweepVertices[index + 1] = transform.InverseTransformVector(height + radial * (reach - width * .25f));
-                whiteSweepVertices[index + 2] = transform.InverseTransformVector(height + radial * reach);
+                whiteSweepVertices[index] = transform.InverseTransformVector(raised + radial * (reach - width));
+                whiteSweepVertices[index + 1] = transform.InverseTransformVector(raised + radial * (reach - width * .25f));
+                whiteSweepVertices[index + 2] = transform.InverseTransformVector(raised + radial * reach);
                 whiteSweepColors[index] = new Color(.74f, .84f, 1f, 0f);
                 whiteSweepColors[index + 1] = new Color(1f, 1f, 1f, opacity * taper * .92f);
                 whiteSweepColors[index + 2] = new Color(.85f, .92f, 1f, opacity * taper * .62f);
@@ -384,7 +423,7 @@ namespace Storybook
             azureSlashReadyAt = cloneSlashReadyAt = windstepReadyAt = swordTyphoonReadyAt = dashReadyAt = 0d;
         }
 
-        internal void MoveToTestRoom(Vector3 position) => PlaceInDungeon(position, dungeonMovementBounds ?? movementBounds);
+        internal void MoveToTestRoom(Vector3 position) => PlaceInDungeon(position, ActiveMovementBounds);
 #endif
 
         Vector3 InsideClearing(Vector3 p)
@@ -404,65 +443,7 @@ namespace Storybook
             return true;
         }
 
-        float CoverClearance => (controller.radius + controller.skinWidth) *
-            Mathf.Max(transform.lossyScale.x, transform.lossyScale.z);
-
-        Vector3 WalkOffset()
-        {
-            if (!destination.HasValue) return Vector3.zero;
-            Vector3 waypoint = PalaceCover.NextPoint(transform.position, destination.Value, CoverClearance);
-            return Vector3.ProjectOnPlane(waypoint - transform.position, Vector3.up);
-        }
-
-        Vector3 RemainingWalk() => destination.HasValue
-            ? Vector3.ProjectOnPlane(destination.Value - transform.position, Vector3.up) : Vector3.zero;
-
-        // Future skills call this on successful activation. A travelling skill can
-        // explicitly preserve its destination and control its own action movement.
-        public void PrepareForAction(bool preserveDestination = false)
-        {
-            if (preserveDestination) return;
-            destination = null;
-            gaitPhase = 0f;
-            if (moveMarker != null) moveMarker.enabled = false;
-        }
-
-        void SetDestination(Vector3 goal)
-        {
-            destination = InsideClearing(PalaceCover.WalkableGoal(transform.position, InsideClearing(goal), CoverClearance));
-            moveMarker.transform.position = destination.Value + Vector3.up * markerHeight;
-            moveMarker.enabled = true;
-            ClearReachedDestination();
-        }
-
-        void CreateMoveMarker()
-        {
-            // Independent of the player transform so it stays on the ground.
-            GameObject marker = new GameObject("Move Destination Marker");
-            marker.layer = LayerMask.NameToLayer("Ignore Raycast");
-            moveMarker = marker.AddComponent<LineRenderer>();
-            moveMarker.useWorldSpace = false;
-            moveMarker.loop = true;
-            moveMarker.positionCount = 48;
-            moveMarker.alignment = LineAlignment.TransformZ;
-            marker.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-            moveMarker.sharedMaterial = markerMaterial != null ? markerMaterial : bladeTrail.sharedMaterial;
-            moveMarker.startColor = moveMarker.endColor = markerColor;
-            moveMarker.startWidth = moveMarker.endWidth = markerWidth;
-            moveMarker.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            moveMarker.receiveShadows = false;
-            for (int i = 0; i < moveMarker.positionCount; i++)
-            {
-                float angle = i * Mathf.PI * 2f / moveMarker.positionCount;
-                moveMarker.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * markerRadius);
-            }
-            moveMarker.enabled = false;
-        }
-
-        void ClearReachedDestination()
-        {
-            if (RemainingWalk().sqrMagnitude <= ArrivalTolerance * ArrivalTolerance) PrepareForAction();
-        }
+        public void PrepareForAction() => gaitPhase = 0f;
 
         void Face(Vector3 direction)
         {
@@ -500,21 +481,36 @@ namespace Storybook
             return flags;
         }
 
-        void BeginDash(Vector2 cursor)
+        static Vector3 ResolveDashDirection(Vector3 input, Vector3 lastMovement)
         {
-            if (!TryGroundPoint(cursor, out Vector3 ground)) return;
-            Vector3 direction = Vector3.ProjectOnPlane(ground - transform.position, Vector3.up);
-            if (direction.sqrMagnitude < .0025f)
-                direction = Vector3.ProjectOnPlane(facing, Vector3.up);
-            if (direction.sqrMagnitude < .0025f) direction = Vector3.forward;
-            dashDirection = direction.normalized;
+            if (input.sqrMagnitude > 0f) return input.normalized;
+            return lastMovement.sqrMagnitude > 0f ? lastMovement.normalized : InitialFacing;
+        }
+
+        void BeginDash(Vector3 movement)
+        {
+            if (Attacking) CancelSwingForDash();
+            dashDirection = ResolveDashDirection(movement, lastMoveDirection);
             Face(dashDirection);
+            back = dashDirection.z > 0f;
+            left = dashDirection.x < 0f;
             gaitPhase = 0f;
             dashTimeLeft = dashDuration;
             invulnerableUntil = Time.timeAsDouble + invulnerabilityDuration;
             dashReadyAt = Time.timeAsDouble + dashCooldown;
             BeginCurseDash();
             PrepareForAction();
+        }
+
+        void CancelSwingForDash()
+        {
+            cancelledSwingTimeLeft = RecoveryEnd - attackTime;
+            attackTime = RecoveryEnd;
+            nextSwing = BasicSwing.Horizontal;
+            comboDeadline = 0d;
+            basicHitPoseUntil = 0d;
+            hitThisSwing.Clear();
+            if (whiteSweepRenderer != null) whiteSweepRenderer.enabled = false;
         }
 
         Sprite DashPose(float remaining)
@@ -618,7 +614,7 @@ namespace Storybook
             else
             {
                 Sprite[] frames = back ? swingBack : swingFront;
-                body.flipX = left;
+            body.flipX = left;
                 body.sprite = frames[Mathf.Clamp((int)(progress * frames.Length), 0, frames.Length - 1)];
             }
             body.transform.localPosition = Vector3.up * artworkGroundOffset;
@@ -661,12 +657,34 @@ namespace Storybook
         void BeginSwing(Vector2 cursor)
         {
             if (!TryGroundPoint(cursor, out Vector3 aim)) return;
+            double now = Time.timeAsDouble;
+            if (now >= comboDeadline) nextSwing = BasicSwing.Horizontal;
+            activeSwing = nextSwing;
+            activeSwingFrames = activeSwing switch
+            {
+                BasicSwing.Reverse => reverseSwingFrames ??= LoadSwingSheet("HongGildongReverseSlash", 6),
+                BasicSwing.Rising => risingSwingFrames ??= LoadSwingSheet("HongGildongRisingSlash", 6),
+                BasicSwing.Descending => descendingSwingFrames ??= LoadSwingSheet("HongGildongDescendingSlash", 4),
+                _ => null
+            };
+            if (activeSwingFrames == null && activeSwing != BasicSwing.Horizontal)
+                activeSwing = BasicSwing.Horizontal;
+            nextSwing = (BasicSwing)(((int)activeSwing + 1) % (int)BasicSwing.Count);
+            comboDeadline = now + ComboInputWindow;
             basicSwingDrawsWeapon = EnterCombatStance();
             Vector3 offset = Vector3.ProjectOnPlane(aim - transform.position, Vector3.up);
             PrepareForAction();
-            slashDirection = offset.sqrMagnitude > .0025f ? offset.normalized : facing;
-            attackBack = Mathf.Abs(slashDirection.z) > .08f ? slashDirection.z > 0f : back;
-            attackLeft = Mathf.Abs(slashDirection.x) > .08f ? slashDirection.x < 0f : left;
+            attackFacing = ResolveSwingFacing(offset.sqrMagnitude > .0025f ? offset : facing);
+            slashDirection = attackFacing switch
+            {
+                SwingFacing.Left => Vector3.left,
+                SwingFacing.Right => Vector3.right,
+                SwingFacing.Back => Vector3.forward,
+                _ => Vector3.back
+            };
+            Face(slashDirection);
+            back = attackFacing == SwingFacing.Back;
+            left = attackFacing == SwingFacing.Left;
             hitThisSwing.Clear();
             restoredManaThisSwing = false;
             basicHitPoseUntil = 0d;
@@ -674,21 +692,56 @@ namespace Storybook
             gaitPhase = 0f;
         }
 
+        static SwingFacing ResolveSwingFacing(Vector3 offset) =>
+            Mathf.Abs(offset.x) > Mathf.Abs(offset.z)
+                ? (offset.x < 0f ? SwingFacing.Left : SwingFacing.Right)
+                : (offset.z > 0f ? SwingFacing.Back : SwingFacing.Front);
+
         Sprite[] DirectionalBasicSwingFrames()
         {
-            Sprite[] frames;
-            if (Mathf.Abs(slashDirection.x) > Mathf.Abs(slashDirection.z))
-                frames = slashDirection.x > 0f ? swingRight : swingLeft;
-            else
-                frames = attackBack ? swingBackBasic : swingFrontBasic;
+            Sprite[] frames = attackFacing switch
+            {
+                SwingFacing.Left => swingLeft,
+                SwingFacing.Right => swingRight,
+                SwingFacing.Back => swingBackBasic,
+                _ => swingFrontBasic
+            };
             return frames != null && frames.Length == 4 && System.Array.TrueForAll(frames, frame => frame != null) ? frames : null;
+        }
+
+        float VisibleSwingTime => Time.unscaledTimeAsDouble < basicHitPoseUntil ? basicHitPoseTime : attackTime;
+
+        static Sprite[] LoadSwingSheet(string key, int framesPerDirection)
+        {
+            Sprite[] frames = Resources.LoadAll<Sprite>(key);
+            if (frames.Length != framesPerDirection * 4) return null;
+            System.Array.Sort(frames, (a, b) => string.CompareOrdinal(a.name, b.name));
+            return frames;
+        }
+
+        Sprite ComboSwingPose(float time)
+        {
+            int row = (int)attackFacing;
+            int frame;
+            if (time < Windup) frame = time < Windup * .5f ? 0 : 1;
+            else if (time < ContactEnd)
+                frame = 2 + Mathf.Min(2, (int)(Mathf.InverseLerp(Windup, ContactEnd, time) * 3f));
+            else frame = 5;
+            return activeSwing == BasicSwing.Descending
+                ? activeSwingFrames[row * 4 + DescendingFrameOrder[frame]]
+                : activeSwingFrames[row * 6 + frame];
         }
 
         Sprite SwingPose()
         {
-            float poseTime = Time.unscaledTimeAsDouble < basicHitPoseUntil ? basicHitPoseTime : attackTime;
+            float poseTime = VisibleSwingTime;
+            if (activeSwingFrames != null)
+            {
+                body.flipX = false;
+                return ComboSwingPose(poseTime);
+            }
             Sprite[] directionalSwing = DirectionalBasicSwingFrames();
-            Sprite[] frames = directionalSwing ?? (attackBack ? swingBack : swingFront);
+            Sprite[] frames = directionalSwing ?? (attackFacing == SwingFacing.Back ? swingBack : swingFront);
             if (directionalSwing != null) body.flipX = false;
             if (poseTime < Windup * .62f)
                 return !basicSwingDrawsWeapon && directionalSwing != null ? frames[3] : frames[0];

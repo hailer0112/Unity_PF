@@ -54,7 +54,6 @@ MonoBehaviour:
   revealDuration: 0.22
   dropOffset: {x: 0, y: 0, z: -0.95}
   dropDuration: 0.4
-  substituteFragments: 150
   effectScale: 1
   collectionSound: {fileID: 8300000, guid: 47f63ffe0d2b40b5bd710ab3f157086b, type: 3}
 --- !u!65 &9000000000000000001

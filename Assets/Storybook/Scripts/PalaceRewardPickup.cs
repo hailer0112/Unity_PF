@@ -32,7 +32,14 @@ namespace Storybook
         internal void PreventDuplicateRelicForTesting() => rejectOwnedRelic = true;
 #endif
 
-        internal string Prompt(FairyTaleRelicInventory relics) => BlockReason(relics) ?? loot.Prompt;
+        PalaceChestLoot TreasureFallback => new(PalaceChestReward.Fragments, loot.Amount);
+
+        internal string Prompt(FairyTaleRelicInventory relics)
+        {
+            string blocked = BlockReason(relics);
+            if (blocked == null) return loot.Prompt;
+            return treasureDrop.HasValue ? TreasureFallback.Prompt : blocked;
+        }
 
         string BlockReason(FairyTaleRelicInventory relics)
         {
@@ -83,16 +90,17 @@ namespace Storybook
             result = null;
             if (!CanCollect(playerPosition)) return false;
             string blocked = BlockReason(health.Relics);
-            if (blocked != null)
+            if (blocked != null && !treasureDrop.HasValue)
             {
-                if (treasureDrop.HasValue) result = blocked;
                 return false;
             }
             collected = true;
             bool granted = false;
             try
             {
-                if (treasureDrop.HasValue && loot.Kind == PalaceChestReward.Relic)
+                if (blocked != null)
+                    granted = rewards.TryGrantLoot(TreasureFallback, health, player, out result);
+                else if (treasureDrop.HasValue && loot.Kind == PalaceChestReward.Relic)
                 {
                     granted = health.Relics.TryAcquire(loot.Relic);
                     if (granted) result = $"동화 유물 획득: {loot.Relic.DisplayName}";

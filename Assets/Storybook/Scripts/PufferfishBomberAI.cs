@@ -78,8 +78,8 @@ namespace Storybook
             PufferfishHazard.Create("Pufferfish explosion", transform.parent, blastCenter, blastRadius, groundMaterial)
                 .ShowBurst();
             PufferfishHazard.CreatePoison(transform.parent, blastCenter, poisonRadius, target,
-                poisonSeconds, poisonTickInterval, poisonDamage, poisonSmoke);
-            PufferfishHazard.DamageInside(target, blastCenter, blastRadius, blastDamage);
+                poisonSeconds, poisonTickInterval, ScaledDamage(poisonDamage), poisonSmoke);
+            PufferfishHazard.DamageInside(target, blastCenter, blastRadius, ScaledDamage(blastDamage));
         }
 
         protected override void ResetBehavior(bool dead)

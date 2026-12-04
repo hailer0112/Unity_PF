@@ -128,26 +128,34 @@ namespace Storybook
             float limit = MaxHP;
             if (!isActiveAndEnabled || IsDead || currentHP >= limit || amount <= 0f ||
                 float.IsNaN(amount) || float.IsInfinity(amount)) return false;
+            float before = currentHP;
             currentHP = Mathf.Min(limit, currentHP + amount);
+            CombatNumbers.Show(this, currentHP - before, CombatNumberKind.Heal);
             return true;
         }
 
-        public bool TryTakeDamage(float damage)
+        public bool TryTakeDamage(float damage) => TryTakeDamage(damage, CombatNumberKind.PlayerHit);
+
+        internal bool TryTakeDamage(float damage, CombatNumberKind kind)
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (TestInvulnerable || PalaceDeveloperMenu.BlocksGameplay) return false;
 #endif
             if(!isActiveAndEnabled || IsDead || ChapterClearProtected || player.IsInvulnerable || damage<=0 || float.IsNaN(damage) || float.IsInfinity(damage))return false;
+            float before = currentHP;
             damage *= player.WindstepDamageMultiplier;
             if (damage >= currentHP && Relics.Consume<DeceiversHeartRelic>() is { } heart)
             {
                 currentHP = Mathf.Max(float.Epsilon, MaxHP * heart.HealthFraction);
+                if (currentHP > before) CombatNumbers.Show(this, currentHP - before, CombatNumberKind.Heal);
+                else CombatNumbers.Show(this, before - currentHP, kind);
                 deathDeceptionUntil = Time.timeAsDouble + heart.InvulnerabilityDuration;
                 player.PlayDeathDeception(heart);
                 return true;
             }
 
             currentHP=Mathf.Max(0,currentHP-damage);
+            CombatNumbers.Show(this, before - currentHP, kind);
             if(IsDead){player.enabled=false;Died?.Invoke();}else Damaged?.Invoke();
             return true;
         }

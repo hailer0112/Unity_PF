@@ -39,7 +39,7 @@ namespace Storybook
             health = GetComponent<MonsterHealth>();
             health.Damaged += ShowHit;
             warning = GetComponent<ChargedAttackWarning>();
-            warning.BindOutline(outline);
+            warning.BindOutline(outline, hideRange: true);
             spearFlash = new GameObject("Spear thrust flash").AddComponent<LineRenderer>();
             spearFlash.transform.SetParent(transform, false);
             spearFlash.sharedMaterial = outline.sharedMaterial;

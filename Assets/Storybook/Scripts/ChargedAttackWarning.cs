@@ -25,7 +25,13 @@ namespace Storybook
         public float Progress { get; private set; }
         public bool IsVisible => (outline != null && outline.enabled) || (fillRenderer != null && fillRenderer.enabled);
 
-        public void BindOutline(LineRenderer existingOutline) => outline = existingOutline;
+        bool hideGroundRange;
+        public void BindOutline(LineRenderer existingOutline, bool hideRange = false)
+        {
+            outline = existingOutline;
+            hideGroundRange = hideRange;
+            outline.forceRenderingOff = hideRange;
+        }
 
         void EnsureMesh(bool circle)
         {
@@ -37,6 +43,7 @@ namespace Storybook
                 mesh.MarkDynamic();
                 child.GetComponent<MeshFilter>().sharedMesh = mesh;
                 fillRenderer = child.GetComponent<MeshRenderer>();
+                fillRenderer.forceRenderingOff = hideGroundRange;
                 fillRenderer.sharedMaterial = fillMaterial != null ? fillMaterial : outline.sharedMaterial;
                 fillRenderer.shadowCastingMode = ShadowCastingMode.Off;
                 fillRenderer.receiveShadows = false;

@@ -225,7 +225,7 @@ namespace Storybook
             {
                 // Measure the interval from the actual hit, including after a delayed frame.
                 exposure.NextTick = now + relic.TickInterval;
-                monster.ReceiveDamage(relic.TickDamage);
+                monster.ReceivePeriodicDamage(relic.TickDamage, CombatNumberKind.SkillPeriodic);
                 if (room == null) return;
             }
 

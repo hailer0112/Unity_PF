@@ -73,7 +73,7 @@ namespace Storybook
             Vector3 center = source.transform.position;
             float radius = relic.SplashRadius;
             float splash = relic.SplashDamage;
-            target.ReceiveDamage(relic.TargetDamage);
+            target.ReceivePeriodicDamage(relic.TargetDamage, CombatNumberKind.Burn);
 
             // A lethal tick can still apply its splash. Death cancels every subsequent tick.
             if (visual != null && !target.IsDead && radius > 0f)
@@ -87,7 +87,7 @@ namespace Storybook
                     continue;
                 Vector3 offset = other.transform.position - center;
                 if (offset.x * offset.x + offset.z * offset.z <= radiusSquared)
-                    other.ReceiveDamage(splash);
+                    other.ReceivePeriodicDamage(splash, CombatNumberKind.Burn);
             }
         }
 

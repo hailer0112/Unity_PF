@@ -47,11 +47,21 @@ namespace Storybook
 
         internal float AttackDamageMultiplier { get; private set; } = 1f;
 
-        internal void ApplyTrialModifiers()
+        internal void ApplySpawnBalance(float baseHP, PalaceDungeon.MonsterBalance balance,
+            bool trial = false, bool executioner = false)
         {
-            maxHP *= 1.5f;
+            if (executioner)
+            {
+                maxHP = Mathf.Max(1, balance.executionerHP);
+                AttackDamageMultiplier = 1f;
+            }
+            else
+            {
+                float scaledHP = Mathf.Floor(baseHP * balance.healthMultiplier + .5f);
+                maxHP = Mathf.Max(1f, Mathf.Floor(scaledHP * (trial ? 1.5f : 1f) + .5f));
+                AttackDamageMultiplier = balance.damageMultiplier * (trial ? 1.2f : 1f);
+            }
             currentHP = maxHP;
-            AttackDamageMultiplier = 1.2f;
         }
 
         public float MaxHP => maxHP;
@@ -83,20 +93,22 @@ namespace Storybook
         }
         public override void ReceiveDamage(float damage) => ApplyDamage(damage, null);
 
+        internal void ReceivePeriodicDamage(float damage, CombatNumberKind kind) => ApplyDamage(damage, null, kind: kind);
+
         float DirectedDamage(float damage, Vector3 source) => guard != null ? guard.GuardDamage(damage, source) : damage;
 
-        internal bool ReceivePlayerAttack(float damage, Vector3 source, FairyTaleRelicInventory relics)
+        internal bool ReceivePlayerAttack(float damage, Vector3 source, FairyTaleRelicInventory relics, CombatNumberKind kind = CombatNumberKind.Basic)
         {
             var crown = !crownTriggered && Mathf.Approximately(currentHP, maxHP) ? relics?.Find<BrokenCrownRelic>() : null;
             float crownBonus = crown != null ? crown.DamageBonus : 0f;
             float total = damage * (1f + (relics?.AttackBonus ?? 0f) + crownBonus);
-            return ApplyDamage(DirectedDamage(total, source), source, crownBonus > 0f ? crown : null);
+            return ApplyDamage(DirectedDamage(total, source), source, crownBonus > 0f ? crown : null, kind);
         }
 
         internal void ReceiveSkillDamage(float damage, Vector3 source, SkillHit skill, Vector3? contact = null,
             ClearingCamera camera = null, FairyTaleRelicInventory relics = null)
         {
-            if (!ReceivePlayerAttack(damage, source, relics) || (combatAI == null && skill != SkillHit.CloneSlash)) return;
+            if (!ReceivePlayerAttack(damage, source, relics, CombatNumberKind.Skill) || (combatAI == null && skill != SkillHit.CloneSlash)) return;
             if (!IsDead) combatAI?.ReactToSkillHit(source, skill, contact);
             ShowCombatShake(camera, skill);
         }
@@ -110,14 +122,16 @@ namespace Storybook
                 camera.RequestCloneSlashShake();
         }
 
-        bool ApplyDamage(float damage, Vector3? source, BrokenCrownRelic crown = null)
+        bool ApplyDamage(float damage, Vector3? source, BrokenCrownRelic crown = null, CombatNumberKind kind = CombatNumberKind.Basic)
         {
             if (!CanTakeDamage || damage <= 0 || float.IsNaN(damage) || float.IsInfinity(damage)) return false;
             float remaining = Mathf.Max(0, currentHP - damage);
             if (remaining >= currentHP) return false;
 
             if (source.HasValue && combatAI != null) combatAI.TrackDamageDirection(source.Value);
+            float lost = currentHP - remaining;
             currentHP = remaining;
+            CombatNumbers.Show(this, lost, kind);
             if (crown != null)
             {
                 crownTriggered = true;

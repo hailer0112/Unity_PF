@@ -10,6 +10,33 @@ namespace Storybook
     {
         const int LastRegularFloor = 3;
         // Well beyond one floor's grid. Any world-space effects still expiring stay at their original position.
+        [System.Serializable]
+        internal struct MonsterBalance
+        {
+            [Min(.01f)] public float healthMultiplier;
+            [Min(0f)] public float damageMultiplier;
+            [Min(1)] public int executionerHP;
+
+            internal MonsterBalance(float health, float damage, int bossHP)
+            {
+                healthMultiplier = health;
+                damageMultiplier = damage;
+                executionerHP = bossHP;
+            }
+        }
+
+        [Header("Monster Balance")]
+        [SerializeField] MonsterBalance floorOneBalance = new(1f, 1f, 350);
+        [SerializeField] MonsterBalance floorTwoBalance = new(1.25f, 1.15f, 450);
+        [SerializeField] MonsterBalance floorThreeBalance = new(1.5f, 1.3f, 550);
+
+        MonsterBalance CurrentMonsterBalance => Floor switch
+        {
+            2 => floorTwoBalance,
+            3 => floorThreeBalance,
+            _ => floorOneBalance
+        };
+
         const float FloorSpacing = 1280f;
         static readonly Vector2Int[] Directions = { Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left };
 
@@ -44,6 +71,7 @@ namespace Storybook
         readonly HashSet<string> floorLayouts = new();
         readonly System.Random chestRandom = new();
         readonly System.Random treasureRandom = new();
+        readonly System.Random trialRewardRandom = new();
         PalaceDungeonMinimap minimap;
         ShopPresentation shopPresentation;
         PlayerHealth health;
@@ -58,6 +86,21 @@ namespace Storybook
         public PalaceDungeonGraph Layout { get; private set; }
         public int Seed { get; private set; }
         public int Floor { get; private set; } = 1;
+        [SerializeField, Min(0)] int shopPriceIncreasePerFloor = 50;
+        int ShopSurcharge => (Floor - 1) * Mathf.Max(0, shopPriceIncreasePerFloor);
+
+        bool TryGetFloorRelicPrice(out int price)
+        {
+            var merchantPrefab = specialRooms.PrefabFor(PalaceRoomType.Merchant);
+            if (merchantPrefab != null && merchantPrefab.TryGetComponent(out ShopPedestalRow shop))
+            {
+                price = shop.RelicPrice + ShopSurcharge;
+                return true;
+            }
+
+            price = 0;
+            return false;
+        }
         public bool IsBossFloor => Floor > LastRegularFloor;
         internal string PortalPrompt => CanUsePortal() ? "F - 다음 구역으로 이동" : null;
         internal string TrialAltarPrompt
@@ -67,7 +110,7 @@ namespace Storybook
                 if (!CanUseRoomObject()) return null;
                 Vector3 position = player.transform.position;
                 if (Current.TrialRewardAvailable && Current.TrialCrystal != null && Current.TrialCrystal.InRange(position))
-                    return health.SkillUpgradeCount < 3 ? "F — 침식의 결정 파괴" : "모든 대상 스킬 강화 완료";
+                    return "F — 침식의 결정 파괴";
                 return Current.CanStartTrial && Current.TrialAltar.InRange(position) ? "F - 시련 시작" : null;
             }
         }
@@ -216,7 +259,7 @@ namespace Storybook
         {
             PalaceDungeonRoom room = Instantiate(prefab, position, Quaternion.identity, floorRoot);
             room.name = $"{node.Id:00} {node.Type} ({node.Grid.x}, {node.Grid.y})";
-            room.Initialize(node, health, recoveryAmount, encounterWaves, Seed, rewardChestPrefab);
+            room.Initialize(node, health, recoveryAmount, encounterWaves, Seed, rewardChestPrefab, CurrentMonsterBalance, ShopSurcharge);
             if (node.Type == PalaceRoomType.Treasure)
                 room.CreateTreasureAnchor(treasureChestAnchorOffset, treasureChestPrefab);
             else if (node.Type == PalaceRoomType.Trial) room.CreateTrialAltar(trialAltarPrefab, encounterWaves, Seed, executionerPrefab);
@@ -303,10 +346,26 @@ namespace Storybook
         {
             if (!CanUseRoomObject()) return false;
             if (Current.CanStartTrial) return Current.TrialAltar.TryInteract(player);
-            if (!Current.TrialRewardAvailable || health.SkillUpgradeCount >= 3 || Current.TrialCrystal == null ||
+            if (!Current.TrialRewardAvailable || Current.TrialCrystal == null ||
                 !Current.TrialCrystal.InRange(player.transform.position)) return false;
+            if (health.SkillUpgradeCount >= 3) return TryGrantTrialFallback();
             if (!TryGetComponent(out TrialUpgradePanel menu)) menu = gameObject.AddComponent<TrialUpgradePanel>();
             return menu.Open(this, Current, health);
+        }
+
+        bool TryGrantTrialFallback()
+        {
+            var room = Current;
+            if (!TryGetFloorRelicPrice(out int relicPrice) || !room.TryReserveTrialFallback()) return false;
+
+            var relic = health.Relics.AcquireRandom(chestRewards.RegisteredRelics(), trialRewardRandom);
+            if (relic != null)
+                ShowChestReward($"동화 유물 획득: {relic.DisplayName}");
+            else if (chestRewards.TryGrantLoot(new(PalaceChestReward.Fragments, relicPrice),
+                         health, player, out string result))
+                ShowChestReward(result);
+            room.CompleteTrialReward();
+            return true;
         }
 
         bool TryInteractWithTreasureChest()
@@ -315,8 +374,9 @@ namespace Storybook
             if (chest == null || !CanUseRoomObject()) return false;
             Vector3 position = player.transform.position;
             if (!chest.TryCollect(position, health, player, chestRewards, out string result) &&
-                !chest.TryOpen(position, Current, rewardChestPrefab, health.Relics, chestRewards.RegisteredRelics(),
-                    treasureRandom, out result)) return false;
+                (!TryGetFloorRelicPrice(out int relicPrice) ||
+                 !chest.TryOpen(position, Current, rewardChestPrefab, health.Relics, chestRewards.RegisteredRelics(),
+                     treasureRandom, relicPrice, out result))) return false;
             if (result != null) ShowChestReward(result);
             return true;
         }
@@ -385,6 +445,7 @@ namespace Storybook
 
         void ReplaceFloor(int floor)
         {
+            CombatNumbers.Clear();
             player.CancelCurseDashForRoomChange();
             player.ClearWindstepUpgrade();
             shopPresentation.SetShop(null);
@@ -435,10 +496,53 @@ namespace Storybook
             }
         }
 
+        internal bool CanFastTravelTo(PalaceDungeonRoom room)
+        {
+            if (room == null || Current == null || room == Current || !rooms.Contains(room) ||
+                Current.InCombat || health == null || health.IsDead || player == null || !player.isActiveAndEnabled)
+                return false;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (InTestSpecialRoom) return false;
+#endif
+            return room.Layout.Type switch
+            {
+                PalaceRoomType.Start => true,
+                PalaceRoomType.Combat => room.Cleared,
+                PalaceRoomType.Trial => room.TrialCompleted,
+                PalaceRoomType.Merchant or PalaceRoomType.Recovery or PalaceRoomType.Treasure or
+                    PalaceRoomType.Portal => room.Visited,
+                _ => false
+            };
+        }
+
+        internal bool TryFastTravel(PalaceDungeonRoom room)
+        {
+            if (!CanFastTravelTo(room) || !player.TryGetComponent(out CharacterController body)) return false;
+            Physics.SyncTransforms();
+            Bounds bounds = room.EntryBounds;
+            Vector3 center = new(bounds.center.x, room.transform.position.y, bounds.center.z);
+            float margin = body.radius + body.skinWidth + .08f;
+            for (int ring = 0; ring <= 5; ring++)
+            for (int direction = 0; direction < (ring == 0 ? 1 : 8); direction++)
+            {
+                float angle = direction * Mathf.PI * .25f;
+                var site = center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (ring * .5f);
+                if (Mathf.Abs(site.x - center.x) > bounds.extents.x - margin ||
+                    Mathf.Abs(site.z - center.z) > bounds.extents.z - margin ||
+                    !PalaceRoomWaves.IsSpawnPointFree(body, site, health)) continue;
+                player.PlaceForFastTravel(site);
+                Physics.SyncTransforms();
+                Enter(room, true);
+                return true;
+            }
+            return false;
+        }
+
         void Enter(PalaceDungeonRoom room, bool snapCamera = false)
         {
             if (Current != room)
             {
+                CombatNumbers.Clear();
                 if (Current?.Layout.Type == PalaceRoomType.Merchant) chestResultUntil = 0d;
                 player.CancelCurseDashForRoomChange();
                 player.ClearWindstepUpgrade();
@@ -455,6 +559,7 @@ namespace Storybook
             shopPresentation.SetShop(shop);
             if (room == bossRoom) bossHud.gameObject.SetActive(true);
             followCamera.SetDungeonRoom(room == bossRoom, snapCamera);
+            minimap.UpdateDiscovery();
         }
 
         static string Signature(PalaceDungeonGraph layout)

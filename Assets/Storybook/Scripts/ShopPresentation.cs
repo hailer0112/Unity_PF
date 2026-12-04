@@ -127,8 +127,7 @@ namespace Storybook
                     continue;
                 }
 
-                var product = display.Product;
-                price.Set(product.Price, player.StoryFragments >= product.Price);
+                price.Set(pedestal.SalePrice, player.StoryFragments >= pedestal.SalePrice);
                 if (!Project(display.DetailAnchor, out var top)) continue;
                 float halfWidth = Mathf.Max(price.Root.rect.width * .5f, 38f);
                 Rect offer = Rect.MinMaxRect(anchor.x - halfWidth, anchor.y - LabelHeight, anchor.x + halfWidth, top.y);
@@ -170,10 +169,11 @@ namespace Storybook
             classification.text = product.Kind == ShopProductKind.Relic ? "동화 유물" : $"{GradeName(product.Grade)} · 회복 상품";
             description.text = product.Kind == ShopProductKind.Relic ? product.Description
                 : $"최대 {(product.Kind == ShopProductKind.HealthOrb ? "HP" : "MP")}의 {product.RecoveryFraction.ToString("0.##%", CultureInfo.InvariantCulture)}를 회복합니다.";
-            bool affordable = player.StoryFragments >= product.Price;
-            detailPrice.text = product.Price.ToString("N0");
+            int price = SelectedPedestal.SalePrice;
+            bool affordable = player.StoryFragments >= price;
+            detailPrice.text = price.ToString("N0");
             detailPrice.color = affordable ? Ink : Shortage;
-            string reason = ShopPurchase.BlockReason(SelectedPedestal, player, hero, product.Price);
+            string reason = ShopPurchase.BlockReason(SelectedPedestal, player, hero, price);
             purchaseHint.color = reason == null ? Ink : Muted;
             purchaseStatus.text = reason ?? string.Empty;
 

@@ -115,6 +115,7 @@ namespace Storybook
 
         void UpdateGuide()
         {
+            aimGuide.forceRenderingOff = true;
             aimGuide.enabled = true;
             float distance = boltRange;
             if (FishArcherBolt.Cast(Muzzle(), shotDirection, BoltRadius, distance, out float impact, out _, ignorePlayer: true))

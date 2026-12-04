@@ -7052,7 +7052,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3310245856661331268, guid: 6d3cc8231ba75574e8d7bf20ad1dd380, type: 3}
       propertyPath: maxHP
-      value: 600
+      value: 900
       objectReference: {fileID: 0}
     - target: {fileID: 3310245856661331268, guid: 6d3cc8231ba75574e8d7bf20ad1dd380, type: 3}
       propertyPath: groundShadow.offset.y

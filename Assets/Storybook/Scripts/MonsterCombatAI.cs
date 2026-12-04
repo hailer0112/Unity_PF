@@ -172,6 +172,18 @@ namespace Storybook
 
         protected double ActionTime => health.ActionTime;
         protected bool AttackReady => (float)ActionTime >= nextAttack;
+        internal bool TryGetWindupProgress(out float progress)
+        {
+            progress = Mathf.Clamp01(AttackElapsed / Mathf.Max(.01f, windupTime));
+            return this switch
+            {
+                CrabSoldierAI crab => crab.CurrentState == CrabSoldierAI.State.Windup,
+                FishArcherAI fish => fish.CurrentState == FishArcherAI.State.Aim,
+                TurtleGuardAI turtle => turtle.CurrentState == TurtleGuardAI.State.Windup,
+                _ => false
+            };
+        }
+
         protected float AttackElapsed => (float)ActionTime - attackStarted;
         protected virtual bool HasCommittedAction => false;
 

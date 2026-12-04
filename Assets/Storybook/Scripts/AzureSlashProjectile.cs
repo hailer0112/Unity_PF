@@ -178,7 +178,7 @@ namespace Storybook
                     monster.ReceiveSkillDamage(amount, source, SkillHit.AzureSlash, contact, hitCamera, relics);
                     return;
                 }
-                monster.ReceivePlayerAttack(amount, source, relics);
+                monster.ReceivePlayerAttack(amount, source, relics, CombatNumberKind.Skill);
             }
             else target.ReceiveDamage(attacker != null ? attacker.ApplyAttackPower(amount) : amount, source);
             if (feedback && target is not MonsterHealth { HasDefeatPresentation: true }) PlayImpact(contact);

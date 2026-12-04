@@ -14,7 +14,6 @@ namespace Storybook
         [SerializeField, Tooltip("Preferred horizontal landing offset in chest space.")]
         Vector3 dropOffset = new(0f, 0f, -.95f);
         [SerializeField, Min(.01f)] float dropDuration = .4f;
-        [SerializeField, Min(1)] int substituteFragments = 150;
         [SerializeField, Min(.01f)] float effectScale = 1f;
         [SerializeField] AudioClip collectionSound;
 
@@ -38,7 +37,7 @@ namespace Storybook
             state == State.AwaitingPickup && pickup != null && pickup.CanCollect(position) ? pickup : null;
 
         internal bool TryOpen(Vector3 position, PalaceDungeonRoom room, PalaceRewardChest factory,
-            FairyTaleRelicInventory inventory, IEnumerable<FairyTaleRelic> catalog, System.Random random, out string result)
+            FairyTaleRelicInventory inventory, IEnumerable<FairyTaleRelic> catalog, System.Random random, int relicPrice, out string result)
         {
             result = null;
             if (!CanOpen(position) || factory == null) return false;
@@ -49,8 +48,8 @@ namespace Storybook
             }
 
             var relic = inventory.SelectRandom(catalog, random);
-            loot = relic != null ? new(PalaceChestReward.Relic, relic: relic) :
-                new(PalaceChestReward.Fragments, Mathf.Max(1, substituteFragments));
+            loot = relic != null ? new(PalaceChestReward.Relic, relicPrice, relic) :
+                new(PalaceChestReward.Fragments, relicPrice);
             pickupFactory = factory;
             state = State.Opening;
             artwork.sprite = openSprite;

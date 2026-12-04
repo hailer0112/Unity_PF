@@ -75,8 +75,8 @@ namespace Storybook.Editor
                 Begin();Check(warning.Progress==0,"New attack always restarts from zero");
                 Set(ai,"windupTime",1.2f);At(.3f);Check(Mathf.Abs(warning.Progress-.25f)<.001f,"Inspector windup change automatically rescales charge");Set(ai,"windupTime",windup);
                 Set(ai,"state",CrabSoldierAI.State.Idle);Call(ai,"Update");Check(!warning.IsVisible,"Abnormal exit from attack clears remaining warning");
-                Begin();var hong=player.GetComponent<HongGildong>();var camera=UnityEngine.Object.FindFirstObjectByType<ClearingCamera>().GetComponent<Camera>();
-                Call(hong,"BeginDash",(Vector2)camera.WorldToScreenPoint(player.transform.position+Vector3.right));hp=player.CurrentHP;At(windup);
+                Begin();var hong=player.GetComponent<HongGildong>();
+                Call(hong,"BeginDash",Vector3.right);hp=player.CurrentHP;At(windup);
                 Check(hong.IsInvulnerable && player.CurrentHP==hp,"Existing dash invulnerability remains effective at full charge");Set(hong,"dashTimeLeft",0f);Set(hong,"invulnerableUntil",0d);
                 Begin();ai.enabled=true;ai.GetComponent<MonsterHealth>().ReceiveDamage(100);Check(!warning.IsVisible,"Monster death immediately cancels charge");
                 var other=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Storybook/Enemies/CrabSoldier/CorruptedCrabSoldier.prefab"),Vector3.zero,Quaternion.identity).GetComponent<CrabSoldierAI>();Set(other,"target",player);Call(other,"BeginAttack",Vector3.forward);

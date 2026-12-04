@@ -253,13 +253,12 @@ namespace Storybook
             {
                 var monster = UnityEngine.Object.Instantiate(prefab, point + Vector3.up * .025f, Quaternion.identity, room.transform);
                 enemies.Add(monster);
-                if (trial && nextWave == plan.Length - 1)
+                bool executioner = trial && nextWave == plan.Length - 1;
+                monster.ApplySpawnBalance(prefab.MaxHP, room.MonsterBalance, trial, executioner);
+                if (executioner)
                     monster.GetComponent<PalaceExecutionerGroundSlam>().BeginEncounter(player, room.EntryBounds);
                 else
-                {
-                    if (trial) monster.ApplyTrialModifiers();
                     monster.GetComponent<MonsterCombatAI>().ActivateInRoom(room.EntryBounds);
-                }
             }
             nextWave++;
             reportedBlocked = false;

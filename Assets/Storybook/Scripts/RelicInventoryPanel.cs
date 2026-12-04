@@ -24,7 +24,7 @@ namespace Storybook
         Font font;
         GUIStyle body, heading, right;
 
-        internal static bool BlocksGameplay => active != null || closedFrame == Time.frameCount || PauseMenu.BlocksGameplay || TrialUpgradePanel.BlocksGameplay;
+        internal static bool BlocksGameplay => active != null || closedFrame == Time.frameCount || PauseMenu.BlocksGameplay || TrialUpgradePanel.BlocksGameplay || PalaceDungeonMinimap.FullMapBlocksGameplay;
 
         internal void Initialize(PlayerHealth health)
         {
@@ -48,7 +48,7 @@ namespace Storybook
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (PalaceDeveloperMenu.BlocksGameplay) return false;
 #endif
-            return !PauseMenu.BlocksGameplay && !TrialUpgradePanel.BlocksGameplay && player != null && player.isActiveAndEnabled && owner.isActiveAndEnabled && !owner.IsDead &&
+            return !PalaceDungeonMinimap.FullMapBlocksGameplay && !PauseMenu.BlocksGameplay && !TrialUpgradePanel.BlocksGameplay && player != null && player.isActiveAndEnabled && owner.isActiveAndEnabled && !owner.IsDead &&
                 !StorybookTransition.IsBusy && !NpcDialogue.BlocksInteraction;
         }
 

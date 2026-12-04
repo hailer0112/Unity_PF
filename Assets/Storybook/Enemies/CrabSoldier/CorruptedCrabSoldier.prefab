@@ -1133,7 +1133,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Storybook.MonsterHealth
   minimumFragments: 3
   maximumFragments: 7
-  maxHP: 100
+  maxHP: 125
   groundShadow:
     size: {x: 0.88, y: 0.64}
     offset: {x: 0, y: 0.012, z: 0.015}
@@ -1200,7 +1200,7 @@ MonoBehaviour:
   windupTime: 0.6
   activeTime: 0.15
   recoveryTime: 0.7
-  attackDamage: 15
+  attackDamage: 12
   attackInterval: 2
   hitCenterOffset: 0.7
   hitRadius: 0.65

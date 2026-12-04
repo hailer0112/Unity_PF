@@ -21,7 +21,8 @@ namespace Storybook
         bool trialRewardClaimed;
         internal TrialRewardCrystal TrialCrystal { get; private set; }
         TrialSkillUpgrade[] trialOffers;
-        internal bool TrialRewardAvailable => trialStarted && Cleared && !trialRewardClaimed;
+        internal bool TrialCompleted => trialStarted && Cleared;
+        internal bool TrialRewardAvailable => TrialCompleted && !trialRewardClaimed;
 
         internal TrialSkillUpgrade[] GetTrialUpgradeOffers()
         {
@@ -33,12 +34,24 @@ namespace Storybook
         {
             if (!TrialRewardAvailable || trialOffers == null || System.Array.IndexOf(trialOffers, choice) < 0 ||
                 !player.TryAcquireSkillUpgrade(choice)) return false;
+            CompleteTrialReward();
+            return true;
+        }
+
+        internal bool TryReserveTrialFallback()
+        {
+            if (!TrialRewardAvailable || player.SkillUpgradeCount < 3) return false;
+            trialRewardClaimed = true;
+            return true;
+        }
+
+        internal void CompleteTrialReward()
+        {
             trialRewardClaimed = true;
             trialOffers = null;
             if (TrialCrystal != null) TrialCrystal.Break();
             TrialCrystal = null;
             NotifyServiceChanged();
-            return true;
         }
         bool trialStarted;
         public bool RewardUsed => recovery != null && recovery.Used;
@@ -70,19 +83,21 @@ namespace Storybook
 
         readonly List<MonsterHealth> enemies = new();
         PalaceRoomWaves waves;
+        internal PalaceDungeon.MonsterBalance MonsterBalance { get; private set; }
         PlayerHealth player;
         PalaceRewardChest rewardChestPrefab;
 
         internal void Initialize(PalaceDungeonGraph.Room layout, PlayerHealth hero, float healingFraction,
-            PalaceRoomWaves.Settings waveSettings, int seed, PalaceRewardChest chestPrefab = null)
+            PalaceRoomWaves.Settings waveSettings, int seed, PalaceRewardChest chestPrefab = null, PalaceDungeon.MonsterBalance monsterBalance = default, int shopSurcharge = 0)
         {
             Layout = layout;
+            MonsterBalance = monsterBalance;
             player = hero;
             rewardChestPrefab = chestPrefab;
             if (layout.Type == PalaceRoomType.Merchant && TryGetComponent(out shop))
             {
                 shop.StockChanged += NotifyServiceChanged;
-                shop.Initialize(seed, layout.Id);
+                shop.Initialize(seed, layout.Id, shopSurcharge);
             }
             for (int side = 0; side < gates.Length; side++)
             {

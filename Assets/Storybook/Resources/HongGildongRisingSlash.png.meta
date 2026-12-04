@@ -1,0 +1,394 @@
+fileFormatVersion: 2
+guid: 8ab73961764f42afb115507d645b2774
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 4096
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 243.42857
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Slash_00
+      rect: {serializedVersion: 2, x: 0, y: 2160, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 61eb5da4e2424db9b65e2564644c5b2b
+      internalID: 820000000
+    - serializedVersion: 2
+      name: Slash_01
+      rect: {serializedVersion: 2, x: 672, y: 2160, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: b2c126e6f0b74412ad48efb129805f29
+      internalID: 820000001
+    - serializedVersion: 2
+      name: Slash_02
+      rect: {serializedVersion: 2, x: 1344, y: 2160, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 68f06d5f99824d5eb90a0dc2d8e9836b
+      internalID: 820000002
+    - serializedVersion: 2
+      name: Slash_03
+      rect: {serializedVersion: 2, x: 2016, y: 2160, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 1995eea4188c4ff69d985f7a6d3fb9fd
+      internalID: 820000003
+    - serializedVersion: 2
+      name: Slash_04
+      rect: {serializedVersion: 2, x: 2688, y: 2160, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: da8cb3a0679a4b4a9570f26ea11b0403
+      internalID: 820000004
+    - serializedVersion: 2
+      name: Slash_05
+      rect: {serializedVersion: 2, x: 3360, y: 2160, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 8b2253361dfa4a32b1de00da2b6875bf
+      internalID: 820000005
+    - serializedVersion: 2
+      name: Slash_06
+      rect: {serializedVersion: 2, x: 0, y: 1440, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 5496e39d1a954e44be4339664d7242b2
+      internalID: 820000006
+    - serializedVersion: 2
+      name: Slash_07
+      rect: {serializedVersion: 2, x: 672, y: 1440, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: fa591652cf474a4582933864dac0e325
+      internalID: 820000007
+    - serializedVersion: 2
+      name: Slash_08
+      rect: {serializedVersion: 2, x: 1344, y: 1440, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: f9a88e7cf5664e359e81af8a50ade55e
+      internalID: 820000008
+    - serializedVersion: 2
+      name: Slash_09
+      rect: {serializedVersion: 2, x: 2016, y: 1440, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: a27feb8b46bb4a6fbed98491a8eb1d84
+      internalID: 820000009
+    - serializedVersion: 2
+      name: Slash_10
+      rect: {serializedVersion: 2, x: 2688, y: 1440, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 533358f24eb34af5b69f8a7776debaeb
+      internalID: 820000010
+    - serializedVersion: 2
+      name: Slash_11
+      rect: {serializedVersion: 2, x: 3360, y: 1440, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: b1a7ae666e4d4327ae1e8342dcc45dcd
+      internalID: 820000011
+    - serializedVersion: 2
+      name: Slash_12
+      rect: {serializedVersion: 2, x: 0, y: 720, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 94731d47770c47d88d5a03c846f83aa1
+      internalID: 820000012
+    - serializedVersion: 2
+      name: Slash_13
+      rect: {serializedVersion: 2, x: 672, y: 720, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: da1d1456cd454c7dba6a2826da56a033
+      internalID: 820000013
+    - serializedVersion: 2
+      name: Slash_14
+      rect: {serializedVersion: 2, x: 1344, y: 720, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: ccf198a224c1414896864ff5bdee2f9e
+      internalID: 820000014
+    - serializedVersion: 2
+      name: Slash_15
+      rect: {serializedVersion: 2, x: 2016, y: 720, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 634133c9f04b4e5ba042cad6574cd8fc
+      internalID: 820000015
+    - serializedVersion: 2
+      name: Slash_16
+      rect: {serializedVersion: 2, x: 2688, y: 720, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 56da4b3b9ab549f4a9475306963f383b
+      internalID: 820000016
+    - serializedVersion: 2
+      name: Slash_17
+      rect: {serializedVersion: 2, x: 3360, y: 720, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 8cea4ab3d6144c5d9c8816ee5ea62e36
+      internalID: 820000017
+    - serializedVersion: 2
+      name: Slash_18
+      rect: {serializedVersion: 2, x: 0, y: 0, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: fc842f2e39d3404394259563704ad170
+      internalID: 820000018
+    - serializedVersion: 2
+      name: Slash_19
+      rect: {serializedVersion: 2, x: 672, y: 0, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 940b33e1f5c64b678889055cc823a3ba
+      internalID: 820000019
+    - serializedVersion: 2
+      name: Slash_20
+      rect: {serializedVersion: 2, x: 1344, y: 0, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 2d9a5ca465044d96aea6b6edd983a39a
+      internalID: 820000020
+    - serializedVersion: 2
+      name: Slash_21
+      rect: {serializedVersion: 2, x: 2016, y: 0, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: e99f40bed6054069816e245a518eabdc
+      internalID: 820000021
+    - serializedVersion: 2
+      name: Slash_22
+      rect: {serializedVersion: 2, x: 2688, y: 0, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: d2ecb4004e1d48538ed90f22a178b23c
+      internalID: 820000022
+    - serializedVersion: 2
+      name: Slash_23
+      rect: {serializedVersion: 2, x: 3360, y: 0, width: 672, height: 720}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: babac0d719f04193b919d96fbf1e80dd
+      internalID: 820000023
+    outline: []
+    physicsShape: []
+    secondaryTextures: []
+    nameFileIdTable:
+      Slash_00: 820000000
+      Slash_01: 820000001
+      Slash_02: 820000002
+      Slash_03: 820000003
+      Slash_04: 820000004
+      Slash_05: 820000005
+      Slash_06: 820000006
+      Slash_07: 820000007
+      Slash_08: 820000008
+      Slash_09: 820000009
+      Slash_10: 820000010
+      Slash_11: 820000011
+      Slash_12: 820000012
+      Slash_13: 820000013
+      Slash_14: 820000014
+      Slash_15: 820000015
+      Slash_16: 820000016
+      Slash_17: 820000017
+      Slash_18: 820000018
+      Slash_19: 820000019
+      Slash_20: 820000020
+      Slash_21: 820000021
+      Slash_22: 820000022
+      Slash_23: 820000023

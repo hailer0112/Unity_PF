@@ -12,9 +12,9 @@ namespace Storybook
         internal readonly bool IsImplemented;
         internal string SkillLabel => Skill switch
         {
-            HudSkill.AzureSlash => "Q · 청풍참",
-            HudSkill.CloneSlash => "W · 분신참",
-            _ => "E · 풍신보"
+            HudSkill.AzureSlash => "RMB · 청풍참",
+            HudSkill.CloneSlash => "E · 분신연참",
+            _ => "SHIFT · 풍신보"
         };
 
         TrialSkillUpgrade(HudSkill skill, string id, string name, string description, bool implemented = false)

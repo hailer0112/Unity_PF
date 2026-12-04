@@ -77,7 +77,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Storybook.MonsterHealth
   minimumFragments: 3
   maximumFragments: 7
-  maxHP: 60
+  maxHP: 75
   groundShadow:
     size: {x: 0.81, y: 0.58}
     offset: {x: 0, y: 0.012, z: 0.015}

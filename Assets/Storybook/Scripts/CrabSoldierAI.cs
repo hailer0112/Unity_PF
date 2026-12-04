@@ -31,7 +31,7 @@ namespace Storybook
             warning.useWorldSpace=true;warning.loop=true;warning.positionCount=WarningSegments;warning.startWidth=warning.endWidth=.025f;
             warning.sharedMaterial=GetComponentInChildren<SpriteRenderer>().sharedMaterial;warning.startColor=warning.endColor=new Color(1,.25f,.05f,.85f);
             warning.enabled=false;warning.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
-            chargedWarning=GetComponent<ChargedAttackWarning>();if(chargedWarning==null)chargedWarning=gameObject.AddComponent<ChargedAttackWarning>();chargedWarning.BindOutline(warning);
+            chargedWarning=GetComponent<ChargedAttackWarning>();if(chargedWarning==null)chargedWarning=gameObject.AddComponent<ChargedAttackWarning>();chargedWarning.BindOutline(warning, hideRange: true);
         }
         protected override void ResetBehavior(bool dead)
         {

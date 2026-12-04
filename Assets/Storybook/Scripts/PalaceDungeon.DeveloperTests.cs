@@ -342,6 +342,7 @@ namespace Storybook
             testMonsterRoot = new GameObject("Developer test encounter");
             testMonsterRoot.transform.SetParent(Current.transform, false);
             testMonster = Instantiate(prefab, site + Vector3.up * .025f, Quaternion.identity, testMonsterRoot.transform);
+            testMonster.ApplySpawnBalance(prefab.MaxHP, CurrentMonsterBalance);
             testMonsterKind = kind;
             testMonster.SetFragmentRecipient(health);
             testMonster.GetComponent<MonsterCombatAI>().ActivateInRoom(bounds);
@@ -361,6 +362,7 @@ namespace Storybook
             testMonsterRoot.transform.SetParent(Current.transform, false);
             var preview = Instantiate(executionerPrefab, site + Vector3.up * .025f,
                 Quaternion.identity, testMonsterRoot.transform);
+            preview.GetComponent<MonsterHealth>().ApplySpawnBalance(0f, CurrentMonsterBalance, executioner: true);
             preview.GetComponent<PalaceExecutionerGroundSlam>().BeginEncounter(health, Current.EntryBounds);
         }
 

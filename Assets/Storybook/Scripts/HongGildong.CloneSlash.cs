@@ -41,7 +41,7 @@ namespace Storybook
         public bool IsCastingCloneSlash { get; private set; }
 
         void InitializeCloneSlashInput() =>
-            cloneSlashInput = new InputAction("Clone Slash", InputActionType.Button, "<Keyboard>/w");
+            cloneSlashInput = new InputAction("Clone Slash", InputActionType.Button, "<Keyboard>/e");
 
         bool BeginCloneSlash(Vector2 cursor)
         {
@@ -298,7 +298,7 @@ namespace Storybook
                 var target = AttackTarget.FromDamageCollider(collider, out _);
                 if (target == null || !target.CanTakeDamage || !cloneSlashHitTargets.Add(target)) continue;
                 if (target is MonsterHealth monster)
-                    hitMonster |= monster.ReceivePlayerAttack(damage, cloneLastHitOrigin, AttackRelics);
+                    hitMonster |= monster.ReceivePlayerAttack(damage, cloneLastHitOrigin, AttackRelics, CombatNumberKind.Skill);
                 else target.ReceiveDamage(ApplyAttackPower(damage), cloneLastHitOrigin);
             }
             if (cloneBurstPrefab == null) cloneBurstPrefab = Resources.Load<CloneAfterimageBurstVisual>("CloneAfterimageBurst");

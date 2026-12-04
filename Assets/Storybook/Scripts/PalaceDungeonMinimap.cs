@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Storybook
 {
@@ -37,7 +38,7 @@ namespace Storybook
         }
     }
 
-    [DefaultExecutionOrder(100)]
+    [DefaultExecutionOrder(-400)]
     public sealed class PalaceDungeonMinimap : MonoBehaviour
     {
         const float MapWidth = 198f;
@@ -69,8 +70,20 @@ namespace Storybook
         int geometryWidth, geometryHeight;
         Vector2Int gridMin, gridMax;
 
+        const float TravelFadeSeconds = .3f;
+        static readonly Color TravelReady = new(.32f, .81f, .87f);
+        static readonly Color Unexplored = new(.13f, .18f, .22f);
+        static PalaceDungeonMinimap openMap;
+        static int mapClosedFrame = -1;
+        internal static bool FullMapBlocksGameplay => openMap != null || mapClosedFrame == Time.frameCount;
+        float previousTimeScale;
+        PalaceDungeonRoom travelTarget;
+        double travelStarted;
+        bool travelAttempted, travelSucceeded, travelFailed;
+
         internal void Initialize(PalaceDungeon owner, PlayerHealth playerHealth)
         {
+            CloseFullMap();
             dungeon = owner;
             var settings = dungeon.MinimapIcons;
             if (iconMaterial == null && settings.Shader != null)
@@ -155,6 +168,8 @@ namespace Storybook
         public bool IsVisible(PalaceDungeonRoom room) => room != null &&
             (room == currentRoom || discoveredRooms.Contains(room));
 
+        void Update() => UpdateFullMap();
+
         void LateUpdate()
         {
             UpdateDiscovery();
@@ -168,7 +183,7 @@ namespace Storybook
             fragmentGains.Enqueue((amount, Time.unscaledTime + 1.5f));
         }
 
-        void UpdateDiscovery()
+        internal void UpdateDiscovery()
         {
             if (dungeon == null || dungeon.Current == null || currentRoom == dungeon.Current) return;
             currentRoom = dungeon.Current;
@@ -234,8 +249,165 @@ namespace Storybook
             }
         }
 
+        void UpdateFullMap()
+        {
+            var keys = Keyboard.current;
+            if (openMap == this)
+            {
+                if (fragmentOwner == null || fragmentOwner.IsDead || StorybookTransition.IsBusy)
+                {
+                    CloseFullMap();
+                    return;
+                }
+                if (travelTarget != null)
+                {
+                    double elapsed = Time.unscaledTimeAsDouble - travelStarted;
+                    if (!travelAttempted && elapsed >= TravelFadeSeconds * .5f)
+                    {
+                        travelAttempted = true;
+                        travelSucceeded = dungeon.TryFastTravel(travelTarget);
+                        if (travelSucceeded) UpdateDiscovery();
+                    }
+                    if (elapsed >= TravelFadeSeconds)
+                    {
+                        travelTarget = null;
+                        if (travelSucceeded) CloseFullMap();
+                        else travelFailed = true;
+                    }
+                    return;
+                }
+
+                if (keys?.mKey.wasPressedThisFrame == true || keys?.escapeKey.wasPressedThisFrame == true)
+                    CloseFullMap();
+                return;
+            }
+
+            if (keys?.mKey.wasPressedThisFrame != true || keys.escapeKey.wasPressedThisFrame ||
+                currentRoom == null || fragmentOwner == null || fragmentOwner.IsDead ||
+                RelicInventoryPanel.BlocksGameplay || StorybookTransition.IsBusy || NpcDialogue.BlocksInteraction)
+                return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (PalaceDeveloperMenu.BlocksGameplay || dungeon.InTestSpecialRoom) return;
+#endif
+            previousTimeScale = Time.timeScale;
+            openMap = this;
+            travelFailed = false;
+            Time.timeScale = 0f;
+        }
+
+        void CloseFullMap()
+        {
+            if (openMap != this) return;
+            openMap = null;
+            travelTarget = null;
+            mapClosedFrame = Time.frameCount;
+            Time.timeScale = previousTimeScale;
+        }
+
+        void DrawFullMap()
+        {
+            var evt = Event.current;
+            if (evt.type != EventType.Repaint && evt.type != EventType.MouseDown) return;
+            if (label == null) InitializeStyles();
+            float mapScale = MapScale;
+            if (geometryWidth != Screen.width || geometryHeight != Screen.height)
+            {
+                RebuildGeometry(Screen.width, Screen.height, mapScale);
+                roomIcon.fontSize = trialIcon.fontSize = IconSize;
+            }
+
+            Rect map = MapBounds(Screen.width, mapScale);
+            float zoom = Mathf.Min(Screen.width * .85f / MapWidth, Screen.height * .86f / (MapHeight + 24f));
+            Vector2 screenOrigin = new((Screen.width - map.width * zoom) * .5f,
+                (Screen.height - (map.height + 24f) * zoom) * .5f);
+            Vector2 mouseScreen = Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.negativeInfinity;
+            mouseScreen.y = Screen.height - mouseScreen.y;
+            Vector2 pointer = map.position + (mouseScreen - screenOrigin) / zoom;
+
+            if (evt.type == EventType.MouseDown)
+            {
+                if (evt.button == 0 && travelTarget == null)
+                {
+                    foreach (var (room, tile) in tiles)
+                    {
+                        if (!tile.Contains(pointer) || !IsVisible(room) || !dungeon.CanFastTravelTo(room)) continue;
+                        travelTarget = room;
+                        travelStarted = Time.unscaledTimeAsDouble;
+                        travelAttempted = travelSucceeded = travelFailed = false;
+                        break;
+                    }
+                }
+                evt.Use();
+                return;
+            }
+
+            Matrix4x4 previousMatrix = GUI.matrix;
+            Color previousColor = GUI.color;
+            int previousDepth = GUI.depth;
+            GUI.depth = -100;
+            GUI.matrix = Matrix4x4.identity;
+            if (travelSucceeded && travelTarget != null)
+            {
+                float progress = (float)(Time.unscaledTimeAsDouble - travelStarted) / TravelFadeSeconds;
+                Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0f, 0f, 0f,
+                    1f - Mathf.InverseLerp(.5f, 1f, progress)));
+                GUI.depth = previousDepth;
+                GUI.color = previousColor;
+                GUI.matrix = previousMatrix;
+                return;
+            }
+            Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0f, 0f, 0f, .76f));
+            Vector2 offset = screenOrigin - map.position * zoom;
+            GUI.matrix = Matrix4x4.TRS(offset, Quaternion.identity, new Vector3(zoom, zoom, 1f));
+            Fill(new Rect(map.x, map.y, map.width, map.height + 24f), Trim);
+            Fill(new Rect(map.x + 1f, map.y + 1f, map.width - 2f, map.height + 22f), Panel);
+            GUI.Label(new Rect(map.x, map.y + 5f, map.width, 20f),
+                dungeon.IsBossFloor ? "용왕 구역 지도" : $"용궁 · {dungeon.Floor}구역 지도", label);
+
+            foreach (var (first, second, line) in links)
+            {
+                bool discovered = discoveredLinks.Contains(LinkKey(first.Layout.Id, second.Layout.Id));
+                Fill(line, discovered ? first.Visited && second.Visited ? Visited : Unvisited : Unexplored);
+            }
+            foreach (var (room, tile) in tiles)
+            {
+                if (!IsVisible(room))
+                {
+                    Fill(tile, Unexplored);
+                    continue;
+                }
+                bool available = dungeon.CanFastTravelTo(room);
+                Color? border = available ? (tile.Contains(pointer) ? Ink : TravelReady) : null;
+                DrawRoomTile(room, tile, border);
+            }
+
+            string status = currentRoom.InCombat ? "전투 중에는 이동할 수 없습니다."
+                : travelFailed ? "안전한 이동 위치를 찾을 수 없습니다."
+                : "금색 현재 위치 · 청록색 빠른 이동";
+            GUI.Label(new Rect(map.x, map.yMax - 2f, map.width, 12f), status, roomIcon);
+            GUI.Label(new Rect(map.x, map.yMax + 10f, map.width, 12f), "좌클릭 이동 · M / ESC 닫기", roomIcon);
+
+            GUI.matrix = Matrix4x4.identity;
+            if (travelTarget != null)
+            {
+                float progress = Mathf.Clamp01((float)(Time.unscaledTimeAsDouble - travelStarted) / TravelFadeSeconds);
+                float opacity = travelAttempted ? 1f - Mathf.InverseLerp(.5f, 1f, progress) : Mathf.Clamp01(progress * 2f);
+                Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0f, 0f, 0f, opacity));
+            }
+            GUI.depth = previousDepth;
+            GUI.color = previousColor;
+            GUI.matrix = previousMatrix;
+        }
+
+        void OnDisable() => CloseFullMap();
+
         void OnGUI()
         {
+            if (openMap == this)
+            {
+                DrawFullMap();
+                return;
+            }
             if (Event.current.type != EventType.Repaint || currentRoom == null || StorybookTransition.IsBusy ||
                 (currentRoom.Layout.Type == PalaceRoomType.Boss && currentRoom.Cleared))
                 return;
@@ -331,10 +503,10 @@ namespace Storybook
                 if (IsVisible(room)) DrawRoomTile(room, tile);
         }
 
-        void DrawRoomTile(PalaceDungeonRoom room, Rect tile)
+        void DrawRoomTile(PalaceDungeonRoom room, Rect tile, Color? borderOverride = null)
         {
             bool active = room == currentRoom;
-            Fill(tile, active ? Current : room.Cleared ? Cleared : room.Visited ? Visited : Unvisited);
+            Fill(tile, borderOverride ?? (active ? Current : room.Cleared ? Cleared : room.Visited ? Visited : Unvisited));
             float border = Mathf.Min(2f, tile.width * .22f);
             var inside = new Rect(tile.x + border, tile.y + border, tile.width - 2f * border,
                 tile.height - 2f * border);

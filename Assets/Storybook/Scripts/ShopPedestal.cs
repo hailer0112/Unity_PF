@@ -12,6 +12,8 @@ namespace Storybook
         public Transform ProductAnchor => productAnchor;
         internal ShopProductDisplay Display { get; set; }
         public string SoldProductId { get; private set; }
+        int floorSurcharge;
+        internal int SalePrice => Display != null ? Display.Product.Price + floorSurcharge : 0;
         public bool IsSold => SoldProductId != null;
         internal bool PurchaseInProgress { get; set; }
         internal event System.Action ProductSold;
@@ -40,9 +42,10 @@ namespace Storybook
             if (sortingGroup != null) sortingGroup.sortingOrder = pedestalArtwork.sortingOrder;
         }
 
-        internal void SetSlot(int index)
+        internal void SetSlot(int index, int surcharge)
         {
             SlotIndex = index;
+            floorSurcharge = surcharge;
             name = $"Shop Pedestal {index}";
         }
     }

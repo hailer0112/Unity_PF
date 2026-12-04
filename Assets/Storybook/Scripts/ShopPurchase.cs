@@ -37,7 +37,7 @@ namespace Storybook
         internal static bool TryBuy(ShopPedestal stand, PlayerHealth health, HongGildong hero, out string message)
         {
             var product = stand != null && stand.Display != null ? stand.Display.Product : null;
-            int price = product != null ? product.Price : 0;
+            int price = stand != null ? stand.SalePrice : 0;
             message = BlockReason(stand, health, hero, price);
             if (message != null) return false;
 

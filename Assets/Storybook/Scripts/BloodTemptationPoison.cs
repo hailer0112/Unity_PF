@@ -60,7 +60,7 @@ namespace Storybook
                 nextTickAt += Interval;
                 float hp = target.CurrentHP;
                 // Directionless damage goes through MonsterHealth without the frontal shield.
-                target.ReceiveDamage(TickDamage);
+                target.ReceivePeriodicDamage(TickDamage, CombatNumberKind.Poison);
                 if (owner == null) return; // Death cleans up synchronously.
                 if (target.CurrentHP < hp && particles != null)
                     particles.Emit(new ParticleSystem.EmitParams { startColor = TickMote, applyShapeToPosition = true }, 4);

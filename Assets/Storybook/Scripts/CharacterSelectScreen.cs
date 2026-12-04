@@ -26,7 +26,7 @@ namespace Storybook
         }
 
         static readonly string[] IconNames = { "AzureSlash", "CloneSlash", "Windstep", "SwordTyphoon" };
-        static readonly string[] SkillNames = { "관통 베기", "분신술", "풍신보", "풍검태풍" };
+        static readonly string[] SkillNames = { "청풍참", "분신연참", "풍신보", "풍검태풍" };
         static readonly string[] Descriptions =
         {
             "관통하는 검기를 발사하여 적을 공격합니다.",
@@ -145,13 +145,14 @@ namespace Storybook
                 float x = 306 + i * 268;
                 var skillButton = MakeButton(root, SkillNames[i], x, 645, 254, 96, () => ShowSkill(skill));
                 Picture(skillButton.transform, IconNames[i], 8, 6, 83, 83, character.SkillIcons[i], Color.white, true);
-                Label(skillButton.transform, "QWER"[i].ToString(), 104, 5, 137, 33, 23, Gold, FontStyle.Bold);
+                Label(skillButton.transform, HongGildongHud.Keys[i], 104, 5, 137, 33, 23, Gold, FontStyle.Bold);
                 Label(skillButton.transform, SkillNames[i], 98, 36, 148, 50, 24, Paper, FontStyle.Bold);
                 var hover = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
                 hover.callback.AddListener(_ => ShowSkill(skill));
                 skillButton.gameObject.AddComponent<EventTrigger>().triggers.Add(hover);
             }
 
+            Label(root, "WASD 이동 · 좌클릭 공격 · SPACE 대시 · F 상호작용 · TAB 인벤토리 · F1 관리자", 318, 913, 1049, 34, 18, Paper);
             Panel(root, "Navigation plate", 443, 795, 793, 108, frame);
             back = MakeButton(root, "뒤로 가기", 458, 805, 344, 85, () => Navigate("TitleScene", false));
             Label(back.transform, "‹   뒤로 가기", 0, 0, 344, 85, 35, Paper, FontStyle.Bold);

@@ -61,7 +61,7 @@ namespace Storybook.Editor
                 else if(stage==2)
                 {
                     Check(!player.Attacking && idle.IsPlaying,"Idle resumes after attack recovery");
-                    var camera=(Camera)Get(player,"fieldCamera");Call(player,"BeginDash",(Vector2)camera.WorldToScreenPoint(player.transform.position+Vector3.right));Call(idle,"LateUpdate");
+                    Call(player,"BeginDash",Vector3.right);Call(idle,"LateUpdate");
                     Check(player.IsDashing && !idle.IsPlaying && body.enabled,"Dash disables idle without changing dash sprite");stage=3;next=Time.time+.35f;
                 }
                 else if(stage==3)

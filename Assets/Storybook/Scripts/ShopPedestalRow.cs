@@ -68,7 +68,7 @@ namespace Storybook
             return nearest;
         }
 
-        internal void Initialize(int floorSeed, int roomId)
+        internal void Initialize(int floorSeed, int roomId, int surcharge)
         {
             if (initialized || pedestalPrefab == null || merchant == null) return;
             initialized = true;
@@ -78,7 +78,7 @@ namespace Storybook
             {
                 Vector3 offset = offsetFromMerchant + Vector3.right * ((slot - (SlotCount - 1) * .5f) * spacing);
                 var pedestal = Instantiate(pedestalPrefab, merchant.TransformPoint(offset), merchant.rotation, transform);
-                pedestal.SetSlot(slot);
+                pedestal.SetSlot(slot, surcharge);
                 pedestal.ProductSold += NotifyStockChanged;
                 pedestals[slot] = pedestal;
                 if (slot >= FirstRelicSlot) continue;

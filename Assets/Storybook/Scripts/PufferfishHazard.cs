@@ -86,7 +86,7 @@ namespace Storybook
                     // Advance to the next scheduled tick even if the dash rejected damage.
                     double nextScheduled = startedAt + (Math.Floor((now - startedAt) / tickInterval) + 1) * tickInterval;
                     nextTick = Math.Max(nextTick + tickInterval, nextScheduled);
-                    DamageInside(target, transform.position, radius, damage);
+                    DamageInside(target, transform.position, radius, damage, poison: true);
                 }
             }
             if (now < expiresAt) return;
@@ -95,12 +95,12 @@ namespace Storybook
             Destroy(gameObject);
         }
 
-        internal static void DamageInside(PlayerHealth player, Vector3 center, float radius, float damage)
+        internal static void DamageInside(PlayerHealth player, Vector3 center, float radius, float damage, bool poison = false)
         {
             if (player == null) return;
             Vector3 offset = player.transform.position - center;
             if (offset.x * offset.x + offset.z * offset.z <= radius * radius)
-                player.TryTakeDamage(damage);
+                player.TryTakeDamage(damage, poison ? CombatNumberKind.Poison : CombatNumberKind.PlayerHit);
         }
 
         void RefreshBurst(float progress)

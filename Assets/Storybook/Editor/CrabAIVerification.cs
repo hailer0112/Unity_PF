@@ -71,8 +71,8 @@ namespace Storybook.Editor
                     Place(player.transform,Vector3.right*1.2f);At(.67f);
                     Check(ai.LockedDirection==locked && player.CurrentHP==100,"Moving outside locked attack zone avoids damage");
                     Begin(Vector3.forward);
-                    var hong=player.GetComponent<HongGildong>();var camera=UnityEngine.Object.FindFirstObjectByType<ClearingCamera>().GetComponent<Camera>();
-                    Call(hong,"BeginDash",(Vector2)camera.WorldToScreenPoint(player.transform.position+Vector3.right));
+                    var hong=player.GetComponent<HongGildong>();
+                    Call(hong,"BeginDash",Vector3.right);
                     Check(hong.IsDashing && hong.IsInvulnerable,"Actual dash activation sets invulnerability");
                     At(.67f);Check(player.CurrentHP==100,"Dash invulnerability rejects claw hit");
                     Set(hong,"dashTimeLeft",0f);Set(hong,"invulnerableUntil",0d);hong.PrepareForAction();

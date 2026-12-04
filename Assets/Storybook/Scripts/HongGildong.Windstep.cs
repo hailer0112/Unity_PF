@@ -56,7 +56,7 @@ namespace Storybook
                 if (enemy == null || !enemy.CanTakeDamage || !hitTargets.Add(enemy)) continue;
                 if (enemy is MonsterHealth monster)
                 {
-                    monster.ReceivePlayerAttack(windPressureDamage, transform.position, AttackRelics);
+                    monster.ReceivePlayerAttack(windPressureDamage, transform.position, AttackRelics, CombatNumberKind.Skill);
                     if (!monster.CanTakeDamage || monster.GetComponent<PalaceExecutionerGroundSlam>() != null ||
                         monster.GetComponent<DragonKingTridentSlam>() != null ||
                         !monster.TryGetComponent(out MonsterCombatAI ai)) continue;
@@ -99,8 +99,11 @@ namespace Storybook
         public float WindstepCooldownRemaining => (float)System.Math.Max(0d, windstepReadyAt - Time.timeAsDouble);
         public float EffectiveWalkSpeed => walkSpeed * (IsWindstepActive ? 1f + windstepSpeedBonus : 1f);
 
-        void InitializeWindstepInput() =>
-            windstepInput = new InputAction("Windstep", InputActionType.Button, "<Keyboard>/e");
+        void InitializeWindstepInput()
+        {
+            windstepInput = new InputAction("Windstep", InputActionType.Button, "<Keyboard>/leftShift");
+            windstepInput.AddBinding("<Keyboard>/rightShift");
+        }
 
         void UpdateWindstep(bool acceptInput)
         {

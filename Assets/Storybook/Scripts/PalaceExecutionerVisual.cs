@@ -17,8 +17,6 @@ namespace Storybook
 
         [SerializeField] Sprite[] slamFront, slamBack, slamLeft, slamRight;
         Sprite[] slamPose;
-        [SerializeField] Animator diveAnimator;
-        bool diving;
 
         [SerializeField] Sprite[] burrowFront, burrowBack, burrowLeft, burrowRight;
         [SerializeField] AnimationClip diveFront, diveBack, diveLeft, diveRight;
@@ -49,7 +47,6 @@ namespace Storybook
 
         void StartHuntPose(Vector3 direction)
         {
-            StopDive();
             huntPose = true;
             if (view == null) view = Camera.main;
             facing = CameraRelativeFacing.Resolve(direction, view, facing, true);
@@ -92,7 +89,7 @@ namespace Storybook
 
         void OnDamaged()
         {
-            if (!hitHealth.CanTakeDamage || diving || huntPose || slamPose != null) return;
+            if (!hitHealth.CanTakeDamage || huntPose || slamPose != null) return;
             // Repeated damage during the same reaction leaves the current clip running.
             if (hitClip != null && Time.time < hitUntil) return;
             hitClip = facing switch
@@ -119,7 +116,6 @@ namespace Storybook
 
         void OnDeath()
         {
-            StopDive();
             hitClip = null;
             var frames = facing switch
             {
@@ -170,40 +166,9 @@ namespace Storybook
             Destroy(gameObject);
         }
 
-        [ContextMenu("Preview Dive")]
-        void PreviewDive()
-        {
-            if (Application.isPlaying) TryPlayDive(Vector3.zero);
-        }
-
-        public bool TryPlayDive(Vector3 direction)
-        {
-            if (!isActiveAndEnabled || (hitHealth != null && hitHealth.IsDead) || slamPose != null || diving || huntPose || diveAnimator == null) return false;
-            if (view == null) view = Camera.main;
-            facing = CameraRelativeFacing.Resolve(direction, view, facing, false);
-            string state = facing switch
-            {
-                Facing.Right => "Dive_Right", Facing.Back => "Dive_Back",
-                Facing.Left => "Dive_Left", _ => "Dive_Front"
-            };
-            diving = true;
-            diveAnimator.enabled = true;
-            diveAnimator.Play(state, 0, 0f);
-            diveAnimator.Update(0f);
-            return true;
-        }
-
-        void StopDive()
-        {
-            if (!diving) return;
-            diving = false;
-            diveAnimator.enabled = false;
-        }
-
         void OnDisable()
         {
             RemoveHud();
-            StopDive();
             hitClip = null;
             if (hitHealth != null)
             {
@@ -216,7 +181,6 @@ namespace Storybook
 
         internal void BeginSlam(Vector3 direction)
         {
-            StopDive();
             if (view == null) view = Camera.main;
             facing = CameraRelativeFacing.Resolve(direction, view, facing, false);
             slamPose = facing switch
@@ -288,13 +252,8 @@ namespace Storybook
             if (hitHealth != null && hitHealth.IsDead) return;
             Vector3 travel = Vector3.ProjectOnPlane(transform.position - previousPosition, Vector3.up);
             previousPosition = transform.position;
-            if (slamPose != null || huntPose || diving) hitClip = null;
+            if (slamPose != null || huntPose) hitClip = null;
             if (Time.deltaTime <= 0f || slamPose != null || huntPose) return;
-            if (diving)
-            {
-                if (diveAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f) return;
-                StopDive();
-            }
             if (travel.sqrMagnitude <= .000001f)
             {
                 walkClock = 0f;

@@ -1,0 +1,394 @@
+fileFormatVersion: 2
+guid: f7f89c0b1afd46eda9af676f4aea3416
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 4096
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 243.42857
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Reverse_00
+      rect: {serializedVersion: 2, x: 0, y: 1536, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.58984375, y: 0.05078125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 506309d129cd4b628c9f5cd04e497ca8
+      internalID: 810000000
+    - serializedVersion: 2
+      name: Reverse_01
+      rect: {serializedVersion: 2, x: 512, y: 1536, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.58984375, y: 0.05078125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 6df23f6007aa4f1288b6b2d48941e9df
+      internalID: 810000001
+    - serializedVersion: 2
+      name: Reverse_02
+      rect: {serializedVersion: 2, x: 1024, y: 1536, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.56640625, y: 0.05078125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: c08316fe874748528d0211e771dd6bb0
+      internalID: 810000002
+    - serializedVersion: 2
+      name: Reverse_03
+      rect: {serializedVersion: 2, x: 1536, y: 1536, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.55078125, y: 0.05078125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 7d87ca674fe242c085f77be8058f448c
+      internalID: 810000003
+    - serializedVersion: 2
+      name: Reverse_04
+      rect: {serializedVersion: 2, x: 2048, y: 1536, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.546875, y: 0.05078125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 0dc192b6f433441598b3c95b44a65755
+      internalID: 810000004
+    - serializedVersion: 2
+      name: Reverse_05
+      rect: {serializedVersion: 2, x: 2560, y: 1536, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.5625, y: 0.05078125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 9e1ff72039414fe694c3ad15621d7de7
+      internalID: 810000005
+    - serializedVersion: 2
+      name: Reverse_06
+      rect: {serializedVersion: 2, x: 0, y: 1024, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.5390625, y: 0.05859375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: f75cafafb7304db4940eede74e82de60
+      internalID: 810000006
+    - serializedVersion: 2
+      name: Reverse_07
+      rect: {serializedVersion: 2, x: 512, y: 1024, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.53515625, y: 0.05859375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 5ec045c2a0a74c5892714154fc0ece4b
+      internalID: 810000007
+    - serializedVersion: 2
+      name: Reverse_08
+      rect: {serializedVersion: 2, x: 1024, y: 1024, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.515625, y: 0.05859375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 6114a4c79ad346f0a8c7ce0776190d66
+      internalID: 810000008
+    - serializedVersion: 2
+      name: Reverse_09
+      rect: {serializedVersion: 2, x: 1536, y: 1024, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.53125, y: 0.05859375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: dce5c85df91147ceb61de69b04cc3e5a
+      internalID: 810000009
+    - serializedVersion: 2
+      name: Reverse_10
+      rect: {serializedVersion: 2, x: 2048, y: 1024, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.53125, y: 0.05859375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 0c71b635f966445fa1f7b2e730f5d444
+      internalID: 810000010
+    - serializedVersion: 2
+      name: Reverse_11
+      rect: {serializedVersion: 2, x: 2560, y: 1024, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.5234375, y: 0.05859375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: fa05c78d024943a3a6ce84f5a4149238
+      internalID: 810000011
+    - serializedVersion: 2
+      name: Reverse_12
+      rect: {serializedVersion: 2, x: 0, y: 512, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.5234375, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 967f729021da4b8d89cf74bc2f226262
+      internalID: 810000012
+    - serializedVersion: 2
+      name: Reverse_13
+      rect: {serializedVersion: 2, x: 512, y: 512, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.5390625, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 7ddce204b2814c72b47188aa26381a76
+      internalID: 810000013
+    - serializedVersion: 2
+      name: Reverse_14
+      rect: {serializedVersion: 2, x: 1024, y: 512, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.49609375, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 96bb6554848941f1b9fd092ee46f8542
+      internalID: 810000014
+    - serializedVersion: 2
+      name: Reverse_15
+      rect: {serializedVersion: 2, x: 1536, y: 512, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.46875, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 997c8d8855414709bfa5eb1412e10bb6
+      internalID: 810000015
+    - serializedVersion: 2
+      name: Reverse_16
+      rect: {serializedVersion: 2, x: 2048, y: 512, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.4609375, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 5b26b933b0cf48d7acb4abad8c0e5085
+      internalID: 810000016
+    - serializedVersion: 2
+      name: Reverse_17
+      rect: {serializedVersion: 2, x: 2560, y: 512, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.4765625, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: f335b50f525f4289a0bc8a356182faf8
+      internalID: 810000017
+    - serializedVersion: 2
+      name: Reverse_18
+      rect: {serializedVersion: 2, x: 0, y: 0, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.56640625, y: 0.06640625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 4d34878f407847b394501385abf0cb6a
+      internalID: 810000018
+    - serializedVersion: 2
+      name: Reverse_19
+      rect: {serializedVersion: 2, x: 512, y: 0, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.5546875, y: 0.06640625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: a4abd7cc98e84f72af1df47aa1e7685a
+      internalID: 810000019
+    - serializedVersion: 2
+      name: Reverse_20
+      rect: {serializedVersion: 2, x: 1024, y: 0, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.50390625, y: 0.06640625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: d11f14b58d2a464fbc254a101c883c36
+      internalID: 810000020
+    - serializedVersion: 2
+      name: Reverse_21
+      rect: {serializedVersion: 2, x: 1536, y: 0, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.46875, y: 0.06640625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 1556d87c9d7449f288059fd5282c4d7c
+      internalID: 810000021
+    - serializedVersion: 2
+      name: Reverse_22
+      rect: {serializedVersion: 2, x: 2048, y: 0, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.47265625, y: 0.06640625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 57850706deed4a869747ef9c452f2f1c
+      internalID: 810000022
+    - serializedVersion: 2
+      name: Reverse_23
+      rect: {serializedVersion: 2, x: 2560, y: 0, width: 512, height: 512}
+      alignment: 9
+      pivot: {x: 0.48046875, y: 0.06640625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      spriteID: 5cbf1eb4968342cab4151a454a47a1c8
+      internalID: 810000023
+    outline: []
+    physicsShape: []
+    secondaryTextures: []
+    nameFileIdTable:
+      Reverse_00: 810000000
+      Reverse_01: 810000001
+      Reverse_02: 810000002
+      Reverse_03: 810000003
+      Reverse_04: 810000004
+      Reverse_05: 810000005
+      Reverse_06: 810000006
+      Reverse_07: 810000007
+      Reverse_08: 810000008
+      Reverse_09: 810000009
+      Reverse_10: 810000010
+      Reverse_11: 810000011
+      Reverse_12: 810000012
+      Reverse_13: 810000013
+      Reverse_14: 810000014
+      Reverse_15: 810000015
+      Reverse_16: 810000016
+      Reverse_17: 810000017
+      Reverse_18: 810000018
+      Reverse_19: 810000019
+      Reverse_20: 810000020
+      Reverse_21: 810000021
+      Reverse_22: 810000022
+      Reverse_23: 810000023

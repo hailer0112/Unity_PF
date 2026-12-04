@@ -10,7 +10,7 @@ namespace Storybook
     public sealed class HongGildongHud : MonoBehaviour
     {
         static readonly string[] SpriteNames = { "AzureSlash", "CloneSlash", "Windstep", "SwordTyphoon", "Dash" };
-        static readonly string[] Keys = { "Q", "W", "E", "R", "SPACE" };
+        internal static readonly string[] Keys = { "RMB", "E", "SHIFT", "Q", "SPACE" };
         static readonly Color LabelColor = new Color(.90f, .96f, 1f);
         const float IconSize = 68f;
         const float SlotSpacing = 77f;
@@ -25,6 +25,7 @@ namespace Storybook
         readonly Image[] skillIcons = new Image[Keys.Length];
         Sprite[] baseSkillIcons;
         readonly Text[] cooldownLabels = new Text[Keys.Length];
+        readonly Text[] manaCosts = new Text[(int)HudSkill.Dash];
         readonly Text[] keyLabels = new Text[Keys.Length];
         HongGildong player;
         PlayerHealth health;
@@ -136,13 +137,13 @@ namespace Storybook
         {
             skillRow = MakeRect("Skill row", canvas.transform);
             Pin(skillRow, new Vector2(.5f, 0f), new Vector2(.5f, 0f), new Vector2(0f, 16f),
-                new Vector2(SlotSpacing * Keys.Length, 88f));
+                new Vector2(SlotSpacing * Keys.Length, 104f));
 
             for (int i = 0; i < icons.Length; i++)
             {
                 var tile = MakeRect(SpriteNames[i] + " slot", skillRow);
                 Pin(tile, Vector2.zero, Vector2.zero, new Vector2(SlotSpacing * i + (SlotSpacing - IconSize) * .5f, 0f),
-                    new Vector2(IconSize, 88f));
+                    new Vector2(IconSize, 104f));
 
                 var art = skillIcons[i] = MakeImage("Pixel art", tile, icons[i], Color.white);
                 Pin(art.rectTransform, Vector2.up, Vector2.up, Vector2.zero, new Vector2(IconSize, IconSize));
@@ -161,11 +162,16 @@ namespace Storybook
                 cooldownLabels[i] = remaining;
 
                 var key = MakeLabel("Keyboard shortcut", tile, i == (int)HudSkill.Dash ? 12 : 15, LabelColor);
-                Pin(key.rectTransform, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(IconSize, 19f));
+                Pin(key.rectTransform, Vector2.zero, Vector2.zero, new Vector2(0f, 16f), new Vector2(IconSize, 19f));
                 key.text = Keys[i];
                 keyLabels[i] = key;
 
-                if (i < cooldownFlashes.Length) cooldownFlashes[i] = BuildCooldownFlash(art.transform);
+                if (i < cooldownFlashes.Length)
+                {
+                    cooldownFlashes[i] = BuildCooldownFlash(art.transform);
+                    var cost = manaCosts[i] = MakeLabel("MP cost", tile, 12, LabelColor);
+                    Pin(cost.rectTransform, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(IconSize, 16f));
+                }
 
                 if (i != (int)HudSkill.Windstep) continue;
                 windstepActive = MakeLabel("Windstep duration", art.transform, 11, new Color(.48f, 1f, .87f));
@@ -251,6 +257,11 @@ namespace Storybook
                 if (i == (int)HudSkill.Dash) continue;
                 cooldownFlashes[i].alpha = Mathf.Clamp01(
                     (float)(cooldownFlashEnds[i] - Time.unscaledTimeAsDouble) / CooldownFlashDuration);
+                float cost = player.GetSkillManaCost((HudSkill)i);
+                bool unaffordable = player.CurrentMP < cost;
+                skillIcons[i].color = unaffordable ? new Color(.42f, .42f, .46f) : Color.white;
+                manaCosts[i].text = $"{cost:0.##} MP";
+                manaCosts[i].color = unaffordable ? ManaWarningColor : LabelColor;
                 bool lowMana = player.HasInsufficientManaFeedback((HudSkill)i);
                 var key = keyLabels[i];
                 key.font = lowMana && noticeFont != null ? noticeFont : font;

@@ -77,7 +77,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Storybook.MonsterHealth
   minimumFragments: 6
   maximumFragments: 10
-  maxHP: 130
+  maxHP: 175
   groundShadow:
     size: {x: 0.99, y: 0.72}
     offset: {x: 0, y: 0.012, z: 0.015}
@@ -127,7 +127,7 @@ MonoBehaviour:
   attackRange: 1.52
   spearReach: 1.85
   spearWidth: 0.55
-  damage: 18
+  damage: 15
   outline: {fileID: 5292318143703675305}
   body: {fileID: 9175663718236312972}
   frames:
