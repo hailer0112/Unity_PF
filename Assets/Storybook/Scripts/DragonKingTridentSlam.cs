@@ -37,7 +37,7 @@ namespace Storybook
         [SerializeField, Min(0f)] float eruptionDamage = 20f;
         [SerializeField, Min(.01f)] float eruptionRecoveryTime = .8f;
         [SerializeField, Min(.01f)] float eruptionRange = 9f;
-        [SerializeField, Range(-90f, 0f)] float freeArmLift = -58f;
+        [SerializeField, Range(-90f, 0f)] float freeArmLift = -16f;
         [SerializeField] Vector2 palmEffectOffset = new Vector2(-.9f, -.85f);
 
         [Header("Tidal Wave")]
@@ -53,6 +53,16 @@ namespace Storybook
         [SerializeField, Min(0f)] float frontClearance = .65f;
         [SerializeField] Vector2 shoulderArc = new Vector2(-55f, 24f);
         [SerializeField, Range(.1f, .95f)] float maxShaftDepth = .74f;
+
+        [Header("Impact Effects (visual only)")]
+        [SerializeField] GameObject impactDustPrefab, impactStonesPrefab;
+        [SerializeField, Min(0f)] float tridentDustScale = .8f, tridentStonesScale = .7f;
+        [SerializeField, Min(0f)] float eruptionDustScale = .6f, eruptionStonesScale = .55f;
+        [SerializeField] Color eruptionDustTint = new Color(.55f, .08f, .14f, .9f);
+        [SerializeField, Min(0f)] float tridentShakeStrength = .14f, tridentShakeDuration = .18f;
+        [SerializeField, Min(0f)] float eruptionShakeStrength = .09f, eruptionShakeDuration = .14f;
+        [SerializeField, Min(0f)] float waveShakeStrength = .07f, waveShakeDuration = .14f;
+        DragonKingImpactEffects impactEffects;
 
         const int RingSegments = 64;
         const float RingHeight = .032f, ShockDuration = .30f;
@@ -84,7 +94,6 @@ namespace Storybook
         internal Vector3 TimeStopAnchor(Vector3 up) => timeStopHead != null
             ? timeStopHead.position + up * .52f : transform.position + up * 2.6f;
         Quaternion headStart, headBowed;
-        Quaternion impactShoulder, impactGrip;
         Vector3 center;
         float lockedRadius, currentWindupDuration;
         double startedAt, readyAt;
@@ -117,6 +126,18 @@ namespace Storybook
             shock = CreateRing("Impact shockwave", 8, .12f);
             warning = effects.AddComponent<ChargedAttackWarning>();
             warning.BindOutline(warningOutline);
+            impactEffects = effects.AddComponent<DragonKingImpactEffects>();
+            impactEffects.Initialize(new DragonKingImpactEffects.Settings
+            {
+                dustPrefab = impactDustPrefab,
+                stonesPrefab = impactStonesPrefab,
+                tridentDustScale = tridentDustScale,
+                tridentStonesScale = tridentStonesScale,
+                eruptionDustScale = eruptionDustScale,
+                eruptionStonesScale = eruptionStonesScale,
+                eruptionDustTint = eruptionDustTint,
+                discMaterial = weaponArt.sharedMaterial
+            });
 
             // The rig names the arms by their on-screen side.
             freeShoulder = upperBody.Find("Left Shoulder");
@@ -264,13 +285,8 @@ namespace Storybook
             pedestal.Encapsulate(pedestal.max + Vector3.up * .1f);
             if (pedestal.IntersectRay(new Ray(target, toHand.normalized), out float distance) &&
                 distance < toHand.magnitude) return false;
-
-            impactShoulder = arm;
-            Quaternion inverse = Quaternion.Inverse(arm);
-            Vector3 shaft = (inverse * shoulderToTarget - grip.localPosition).normalized;
-            Vector3 face = Vector3.ProjectOnPlane(inverse * Vector3.forward, shaft);
-            impactGrip = Quaternion.LookRotation(face, shaft) *
-                         Quaternion.FromToRotation(tip.localPosition, Vector3.up);
+            // This reach test only decides whether the slam is available. The pose no longer follows it:
+            // the arms are flat sprites and bending them that far broke them away from the torso.
             return true;
         }
 
@@ -307,12 +323,12 @@ namespace Storybook
         {
             Pose raised = windupPose;
             raised.bodyPosition.y += .11f;
-            raised.bodyRotation *= Quaternion.Euler(-5f, 3f, -3f);
+            raised.bodyRotation *= Quaternion.AngleAxis(-3f, Vector3.forward);
             raised.freeArmRotation *= Quaternion.AngleAxis(freeArmLift, Vector3.forward);
 
             Pose cast = windupPose;
             cast.bodyPosition.y -= .055f;
-            cast.bodyRotation *= Quaternion.Euler(4f, -2f, 2f);
+            cast.bodyRotation *= Quaternion.AngleAxis(2f, Vector3.forward);
             cast.freeArmRotation = impactFreeArm;
 
             Pose gather = Blend(windupPose, raised, Ease(.06f, .67f, progress));
@@ -324,22 +340,26 @@ namespace Storybook
         {
             Pose brace = windupPose;
             brace.bodyPosition.y -= .075f;
-            brace.bodyRotation *= Quaternion.Euler(4f, 0f, -2f);
+            brace.bodyRotation *= Quaternion.AngleAxis(-2f, Vector3.forward);
 
+            // Arms stay within a few degrees of rest; the body lift and drop carries the strike,
+            // and the ring, ground flash, debris and shake sell the impact.
             Pose raised = windupPose;
-            raised.bodyPosition.y += .22f;
-            raised.bodyRotation *= Quaternion.Euler(-7f, -3f, 4f);
-            raised.shoulderRotation *= Quaternion.AngleAxis(23f, Vector3.forward);
-            raised.gripRotation *= Quaternion.AngleAxis(-13f, Vector3.forward);
-            raised.freeArmRotation *= Quaternion.AngleAxis(-6f, Vector3.forward);
+            raised.bodyPosition.y += .24f;
+            raised.bodyRotation *= Quaternion.AngleAxis(3f, Vector3.forward);
+            raised.shoulderRotation *= Quaternion.AngleAxis(8f, Vector3.forward);
+            raised.gripRotation *= Quaternion.AngleAxis(-10f, Vector3.forward);
+            raised.freeArmRotation *= Quaternion.AngleAxis(-4f, Vector3.forward);
 
             Pose loaded = raised;
-            loaded.bodyPosition.y += .035f;
-            loaded.shoulderRotation *= Quaternion.AngleAxis(3f, Vector3.forward);
+            loaded.bodyPosition.y += .04f;
+            loaded.shoulderRotation *= Quaternion.AngleAxis(2f, Vector3.forward);
 
             Pose contact = windupPose;
-            contact.shoulderRotation = impactShoulder;
-            contact.gripRotation = impactGrip;
+            contact.bodyPosition.y -= .12f;
+            contact.bodyRotation *= Quaternion.AngleAxis(-3f, Vector3.forward);
+            contact.shoulderRotation *= Quaternion.AngleAxis(-6f, Vector3.forward);
+            contact.gripRotation *= Quaternion.AngleAxis(12f, Vector3.forward);
 
             Pose pose = Blend(windupPose, brace, Ease(0f, .13f, progress));
             pose = Blend(pose, raised, Ease(.11f, .60f, progress));
@@ -354,24 +374,13 @@ namespace Storybook
             float sweep = Ease(.71f, 1f, progress);
             Pose pose = windupPose;
             pose.bodyPosition.y += .15f * draw - .20f * sweep;
-            pose.bodyRotation *= Quaternion.Euler(-5f * draw + 9f * sweep,
-                10f * draw - 20f * sweep, -5f * draw + 9f * sweep);
+            // Every rotation stays about the sprite plane's normal so the flat parts never turn edge-on.
+            pose.bodyRotation *= Quaternion.AngleAxis(-5f * draw + 9f * sweep, Vector3.forward);
             pose.freeArmRotation *= Quaternion.AngleAxis(-9f * draw + 13f * sweep, Vector3.forward);
+            // Small arm angles only: a short draw back, then a sweep that the body lean exaggerates.
+            pose.shoulderRotation *= Quaternion.AngleAxis(10f * draw - 16f * sweep, Vector3.forward);
+            pose.gripRotation *= Quaternion.AngleAxis(-14f * draw + 30f * sweep, Vector3.forward);
             Apply(pose);
-
-            Quaternion raised = windupPose.shoulderRotation * Quaternion.AngleAxis(35f, Vector3.forward);
-            Quaternion yaw = Quaternion.AngleAxis(Mathf.Lerp(28f, -33f, sweep) * draw, Vector3.up);
-            shoulder.rotation = yaw * upperBody.rotation * Quaternion.Slerp(windupPose.shoulderRotation, raised, draw);
-
-            Vector3 backSwing = (Quaternion.AngleAxis(-82f, Vector3.up) * waveLane.Forward + Vector3.up * .36f).normalized;
-            Vector3 swingEnd = transform.position + waveLane.Forward * .2f;
-            Vector3 followThrough = Vector3.ProjectOnPlane(swingEnd - grip.position, Vector3.up).normalized;
-            Vector3 shaft = Vector3.Slerp(backSwing, followThrough, sweep);
-            // Keep the sprite facing the same side of the rig as it turns through the swing.
-            Vector3 bladeNormal = Vector3.ProjectOnPlane(upperBody.parent.forward, shaft);
-            Quaternion swingGrip = Quaternion.LookRotation(bladeNormal, shaft) *
-                Quaternion.FromToRotation(tip.localPosition, Vector3.up);
-            grip.rotation = Quaternion.Slerp(shoulder.rotation * windupPose.gripRotation, swingGrip, draw);
         }
 
 
@@ -390,15 +399,22 @@ namespace Storybook
                 waveActive = true;
                 lastWavePlayerPosition = player.transform.position;
                 tidalWave.Launch(waveLane, tip.position);
+                impactEffects.Shake(waveShakeStrength, waveShakeDuration);
                 return;
             }
+            Vector3 impactDirection = Vector3.ProjectOnPlane(center - transform.position, Vector3.up);
+            if (impactDirection.sqrMagnitude < .0001f) impactDirection = Vector3.back;
             if (pattern == Pattern.Trident)
             {
                 preferWave = true;
                 SetRing(shock, lockedRadius * .16f, RingHeight + .005f, new Color(1f, .68f, .41f, .95f));
+                impactEffects.PlayTrident(center, lockedRadius, impactDirection.normalized, tridentShakeStrength, tridentShakeDuration);
             }
             else
+            {
                 eruption.PlayImpact(center, lockedRadius);
+                impactEffects.PlayEruption(center, lockedRadius, impactDirection.normalized, eruptionShakeStrength, eruptionShakeDuration);
+            }
 
             Vector3 delta = player.transform.position - center;
             if (delta.x * delta.x + delta.z * delta.z <= lockedRadius * lockedRadius)
@@ -456,7 +472,7 @@ namespace Storybook
             {
                 case Pattern.Trident:
                     pose.bodyPosition.y += .10f * followThrough;
-                    pose.shoulderRotation *= Quaternion.Euler(-4f * followThrough, 0f, 3f * followThrough);
+                    pose.shoulderRotation *= Quaternion.AngleAxis(3f * followThrough, Vector3.forward);
                     releaseStart = .13f;
                     break;
                 case Pattern.Eruption:
@@ -464,8 +480,8 @@ namespace Storybook
                     releaseStart = .10f;
                     break;
                 default:
-                    pose.bodyRotation *= Quaternion.Euler(0f, -4f * followThrough, 2f * followThrough);
-                    pose.shoulderRotation *= Quaternion.AngleAxis(-4f * followThrough, Vector3.up);
+                    pose.bodyRotation *= Quaternion.AngleAxis(2f * followThrough, Vector3.forward);
+                    pose.shoulderRotation *= Quaternion.AngleAxis(-4f * followThrough, Vector3.forward);
                     releaseStart = .20f;
                     break;
             }
@@ -570,6 +586,7 @@ namespace Storybook
             if (restorePose && stage != Stage.Idle) Apply(animatedPose);
             if (eruption != null) eruption.Clear();
             if (tidalWave != null) tidalWave.Clear();
+            if (impactEffects != null) impactEffects.Clear();
             waveActive = false;
             stage = Stage.Idle;
             if (warning != null) warning.Hide();

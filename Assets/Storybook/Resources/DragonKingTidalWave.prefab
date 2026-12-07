@@ -41,5 +41,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e44f72b3f49049d694626f0e7a4f0f6d, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  waterMaterial: {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  crestFrames:
+  - {fileID: 259538753, guid: aed99eadee49e5d4d857c4283e64a40a, type: 3}
+  - {fileID: 539053932, guid: aed99eadee49e5d4d857c4283e64a40a, type: 3}
+  - {fileID: -1883572016, guid: aed99eadee49e5d4d857c4283e64a40a, type: 3}
+  - {fileID: 698808654, guid: aed99eadee49e5d4d857c4283e64a40a, type: 3}
+  - {fileID: 1366909064, guid: aed99eadee49e5d4d857c4283e64a40a, type: 3}
+  - {fileID: -1421726030, guid: aed99eadee49e5d4d857c4283e64a40a, type: 3}
   sprayMaterial: {fileID: 2100000, guid: e103064d5b9f45d78d7cce924a7d56ac, type: 2}
+  crestCellSize: 1.5
+  crestSpacing: 0.5
+  crestTint: {r: 1, g: 1, b: 1, a: 1}

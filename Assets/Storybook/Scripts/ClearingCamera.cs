@@ -87,6 +87,9 @@ namespace Storybook
             QueueHitShake(strength, defeated ? .14f : BasicHitShakeDuration);
         }
 
+        // Boss attack impacts: strongest pending impulse wins, never stacked.
+        internal void RequestImpactShake(float strength, float duration) => QueueHitShake(strength, duration);
+
         internal void RequestCloneSlashShake() =>
             QueueHitShake(cloneSlashShakeStrength, cloneSlashShakeDuration);
 

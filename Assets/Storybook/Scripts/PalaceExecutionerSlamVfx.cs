@@ -38,7 +38,7 @@ namespace Storybook
             charge.color = new Color(.58f, .075f, .13f, Mathf.Lerp(.32f, .76f, progress));
         }
 
-        internal void BeginSlash(Vector3 origin, Vector3 direction, float duration)
+        internal void BeginSlash(Vector3 origin, Vector3 direction, float duration, float reach = .96f)
         {
             charge.enabled = false;
             chainSweeping = false;
@@ -49,7 +49,7 @@ namespace Storybook
             for (int i = 0; i < slash.positionCount; i++)
             {
                 float t = i / (float)(slash.positionCount - 1);
-                slash.SetPosition(i, origin + direction * Mathf.Lerp(.2f, .96f, t) +
+                slash.SetPosition(i, origin + direction * Mathf.Lerp(.2f, reach, t) +
                     Vector3.up * Mathf.Lerp(2.32f, .06f, t * t));
             }
         }
@@ -75,7 +75,8 @@ namespace Storybook
             {
                 float t = Mathf.Lerp(start, end, i / (float)(slash.positionCount - 1)) - .5f;
                 Vector3 ray = Quaternion.AngleAxis(sweepAngle * t, Vector3.up) * sweepDirection;
-                slash.SetPosition(i, sweepOrigin + ray * sweepReach * .78f + Vector3.up * .87f);
+                // Trace the hit boundary: damage reaches the full sweep radius.
+                slash.SetPosition(i, sweepOrigin + ray * sweepReach + Vector3.up * .87f);
             }
         }
         internal void Impact(Vector3 point, Vector3 direction)
@@ -105,6 +106,25 @@ namespace Storybook
             mesh.RecalculateBounds();
             waveAt = Time.time;
             waveDuration = Mathf.Min(.26f, spacing);
+            ColorWave(0f);
+            band.enabled = true;
+        }
+
+        // Flash the exact rectangle the final smash damages (origin forward, full width).
+        internal void SmashBand(Vector3 origin, Vector3 direction, float width, float length, float duration)
+        {
+            Vector3 right = Vector3.Cross(Vector3.up, direction);
+            for (int i = 0; i <= Segments; i++)
+            {
+                Vector3 across = right * (width * (i / (float)Segments - .5f));
+                vertices[i * 2] = across;
+                vertices[i * 2 + 1] = across + direction * length;
+            }
+            band.transform.position = origin + Vector3.up * .036f;
+            mesh.vertices = vertices;
+            mesh.RecalculateBounds();
+            waveAt = Time.time;
+            waveDuration = Mathf.Max(.06f, duration);
             ColorWave(0f);
             band.enabled = true;
         }

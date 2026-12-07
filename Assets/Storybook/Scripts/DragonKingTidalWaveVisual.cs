@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -6,62 +7,32 @@ namespace Storybook
     [DisallowMultipleComponent]
     public sealed class DragonKingTidalWaveVisual : MonoBehaviour
     {
-        [SerializeField] Material waterMaterial, sprayMaterial;
+        [SerializeField, Tooltip("WaterWave sheet frames, top to bottom: rise, curl, crash, recede, fade, fade.")]
+        Sprite[] crestFrames;
+        [SerializeField] Material sprayMaterial;
+        [SerializeField, Min(.1f), Tooltip("World width of one 64px wave cell.")]
+        float crestCellSize = 1.5f;
+        [SerializeField, Range(.2f, 1f), Tooltip("Spacing between wave sprites as a fraction of the cell size.")]
+        float crestSpacing = .5f;
+        [SerializeField] Color crestTint = Color.white;
 
-        const int Segments = 24;
-        const int Rows = 5;
-        readonly Vector3[] points = new Vector3[(Segments + 1) * Rows];
-        Mesh mesh;
-        MeshRenderer water;
+        // Frames 1-3 (curl, crash, recede) loop while the crest travels; frame 0 opens the wave.
+        static readonly int[] TravelFrames = { 1, 2, 3, 2 };
+        const float FrameSeconds = .1f;
+        // The wave art sits in the lower part of its cell; lift it so the base meets the floor.
+        const float BaseLift = .36f;
+
+        readonly List<SpriteRenderer> crests = new();
         ParticleSystem foam;
         float sprayCarry;
         int sprayIndex;
+        float laneWidth = -1f;
+
+        bool HasCrestArt => crestFrames != null && crestFrames.Length >= 4 &&
+            System.Array.TrueForAll(crestFrames, frame => frame != null);
 
         void Awake()
         {
-            var sheet = new GameObject("Water crest", typeof(MeshFilter), typeof(MeshRenderer));
-            sheet.transform.SetParent(transform, false);
-            mesh = new Mesh { name = "Tidal wave crest" };
-            mesh.MarkDynamic();
-            var colors = new Color[points.Length];
-            var uv = new Vector2[points.Length];
-            var indices = new int[Segments * (Rows - 1) * 6];
-            Color[] palette =
-            {
-                new Color(.024f, .28f, .31f, 0f),
-                new Color(.035f, .40f, .47f, .70f),
-                new Color(.13f, .71f, .74f, .82f),
-                new Color(.77f, 1f, .92f, .91f),
-                new Color(.26f, .73f, .77f, .10f)
-            };
-            int cursor = 0;
-            for (int row = 0; row < Rows; row++)
-            for (int x = 0; x <= Segments; x++)
-            {
-                int i = row * (Segments + 1) + x;
-                colors[i] = palette[row];
-                if (x == 0 || x == Segments) colors[i].a *= .38f;
-                uv[i] = new Vector2(x / (float)Segments, row / (float)(Rows - 1));
-                if (row == Rows - 1 || x == Segments) continue;
-                int next = i + Segments + 1;
-                indices[cursor++] = i;
-                indices[cursor++] = next;
-                indices[cursor++] = i + 1;
-                indices[cursor++] = i + 1;
-                indices[cursor++] = next;
-                indices[cursor++] = next + 1;
-            }
-            mesh.vertices = points;
-            mesh.colors = colors;
-            mesh.uv = uv;
-            mesh.triangles = indices;
-            sheet.GetComponent<MeshFilter>().sharedMesh = mesh;
-            water = sheet.GetComponent<MeshRenderer>();
-            water.sharedMaterial = waterMaterial;
-            water.sortingOrder = 8;
-            water.shadowCastingMode = ShadowCastingMode.Off;
-            water.receiveShadows = false;
-
             var spray = new GameObject("Tidal wave foam");
             spray.transform.SetParent(transform, false);
             foam = spray.AddComponent<ParticleSystem>();
@@ -86,7 +57,40 @@ namespace Storybook
             renderer.sharedMaterial = sprayMaterial;
             renderer.sortingOrder = 9;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
+            if (!HasCrestArt) Debug.LogWarning("[DragonKingTidalWaveVisual] WaterWave crest frames are not assigned.", this);
             Clear();
+        }
+
+        // Rebuild the row of wave sprites only when the lane width changes.
+        void LayoutCrests(float width)
+        {
+            if (!HasCrestArt || Mathf.Approximately(width, laneWidth)) return;
+            laneWidth = width;
+            float spacing = crestCellSize * crestSpacing;
+            int count = Mathf.Max(2, Mathf.CeilToInt(width / spacing) + 1);
+            while (crests.Count < count)
+            {
+                var crest = new GameObject("Wave crest", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+                crest.transform.SetParent(transform, false);
+                crest.sortingOrder = 8;
+                crest.shadowCastingMode = ShadowCastingMode.Off;
+                crest.receiveShadows = false;
+                crests.Add(crest);
+            }
+            for (int i = 0; i < crests.Count; i++)
+            {
+                var crest = crests[i];
+                bool used = i < count;
+                crest.gameObject.SetActive(used);
+                if (!used) continue;
+                float t = count == 1 ? .5f : i / (float)(count - 1);
+                // Taper the outer waves so the lane edge does not end on a hard full-height wave.
+                float edge = Mathf.Min(t, 1f - t) * 2f;
+                float scale = crestCellSize * Mathf.Lerp(.62f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(edge * 2.5f)));
+                crest.transform.localScale = Vector3.one * scale;
+                crest.transform.localPosition = new Vector3((t - .5f) * width, BaseLift * scale,
+                    -DragonKingWaveLane.CrestDepth * .4f);
+            }
         }
 
         internal void Launch(DragonKingWaveLane lane, Vector3 weaponTip)
@@ -109,22 +113,25 @@ namespace Storybook
         internal void Move(DragonKingWaveLane lane, float front, float distanceMoved, float elapsed)
         {
             transform.SetPositionAndRotation(lane.Origin + lane.Forward * front, lane.Rotation);
-            float depth = Mathf.Min(DragonKingWaveLane.CrestDepth, front);
-            for (int x = 0; x <= Segments; x++)
+            LayoutCrests(lane.Width);
+            bool visible = front > .001f && HasCrestArt;
+            var view = Camera.main;
+            for (int i = 0; i < crests.Count; i++)
             {
-                float across = (x / (float)Segments - .5f) * lane.Width;
-                float ripple = .64f + .13f * Mathf.Sin(x * 1.7f + elapsed * 13f)
-                    + .08f * Mathf.Cos(x * .8f - elapsed * 18f);
-                if (x == 0 || x == Segments) ripple *= .38f;
-                points[x] = new Vector3(across, .018f, -depth);
-                points[Segments + 1 + x] = new Vector3(across, ripple * .37f, -depth * .72f);
-                points[2 * (Segments + 1) + x] = new Vector3(across, ripple * .80f, -depth * .39f);
-                points[3 * (Segments + 1) + x] = new Vector3(across, ripple, -depth * .12f);
-                points[4 * (Segments + 1) + x] = new Vector3(across, .024f, 0f);
+                var crest = crests[i];
+                if (!crest.gameObject.activeSelf) continue;
+                crest.enabled = visible;
+                if (!visible) continue;
+                // Open on the rising frame, then loop the curl; stagger neighbours so the row ripples.
+                int step = Mathf.FloorToInt(elapsed / FrameSeconds) + i * 3;
+                int frame = elapsed < FrameSeconds ? 0 : TravelFrames[step % TravelFrames.Length];
+                crest.sprite = crestFrames[frame];
+                crest.flipX = i % 2 == 1;
+                crest.color = crestTint;
+                if (view != null) crest.transform.rotation = view.transform.rotation;
             }
-            mesh.vertices = points;
-            mesh.RecalculateBounds();
-            water.enabled = front > .001f;
+
+            float depth = Mathf.Min(DragonKingWaveLane.CrestDepth, front);
             sprayCarry += distanceMoved * 21f;
             int drops = Mathf.Min(36, (int)sprayCarry);
             sprayCarry -= drops;
@@ -151,10 +158,9 @@ namespace Storybook
 
         internal void Clear()
         {
-            water.enabled = false;
+            foreach (var crest in crests)
+                if (crest != null) crest.enabled = false;
             foam.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
-
-        void OnDestroy() => Destroy(mesh);
     }
 }

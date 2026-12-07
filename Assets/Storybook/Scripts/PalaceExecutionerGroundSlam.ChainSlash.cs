@@ -93,8 +93,10 @@ namespace Storybook
             offset.y = 0f;
             if (hit == 2)
             {
-                Vector3 contact = chainOrigin + chainDirection * Mathf.Min(chainSmashLength, .96f);
-                vfx.BeginSlash(chainOrigin, chainDirection, .14f);
+                // Visuals cover the same rectangle as the damage check below.
+                Vector3 contact = chainOrigin + chainDirection * (chainSmashLength * .5f);
+                vfx.BeginSlash(chainOrigin, chainDirection, .14f, chainSmashLength);
+                vfx.SmashBand(chainOrigin, chainDirection, chainSmashWidth, chainSmashLength, .26f);
                 vfx.Impact(contact, chainDirection);
                 float forward = Vector3.Dot(offset, chainDirection);
                 if (forward >= 0f && forward <= chainSmashLength &&

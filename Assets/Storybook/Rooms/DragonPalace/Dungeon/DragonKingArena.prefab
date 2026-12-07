@@ -7191,7 +7191,7 @@ MonoBehaviour:
   eruptionDamage: 20
   eruptionRecoveryTime: 0.8
   eruptionRange: 9
-  freeArmLift: -58
+  freeArmLift: -16
   palmEffectOffset: {x: -0.9, y: -0.85}
   waveWindupTime: 1.5
   waveWidthRatio: 0.6
@@ -7203,6 +7203,19 @@ MonoBehaviour:
   frontClearance: 0.65
   shoulderArc: {x: -55, y: 24}
   maxShaftDepth: 0.74
+  impactDustPrefab: {fileID: 5610010966355794069, guid: 803ecf87f61d9fb4f84ba6319ba95c9c, type: 3}
+  impactStonesPrefab: {fileID: 1758473627833946668, guid: 9b21333b068a5084ba09535839bee3c8, type: 3}
+  tridentDustScale: 0.8
+  tridentStonesScale: 0.7
+  eruptionDustScale: 0.6
+  eruptionStonesScale: 0.55
+  eruptionDustTint: {r: 0.55, g: 0.08, b: 0.14, a: 0.9}
+  tridentShakeStrength: 0.14
+  tridentShakeDuration: 0.18
+  eruptionShakeStrength: 0.09
+  eruptionShakeDuration: 0.14
+  waveShakeStrength: 0.07
+  waveShakeDuration: 0.14
 --- !u!114 &135230054589703647
 MonoBehaviour:
   m_ObjectHideFlags: 0

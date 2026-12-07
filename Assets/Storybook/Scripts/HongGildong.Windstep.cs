@@ -67,7 +67,7 @@ namespace Storybook
                 }
                 else enemy.ReceiveDamage(ApplyAttackPower(windPressureDamage), transform.position);
             }
-            pressureEffect = WindstepUpgradeVfx.ShowPressure(transform.position, facing, windPressureRadius, body);
+            pressureEffect = WindstepUpgradeVfx.ShowPressure(transform.position, windPressureRadius, body);
         }
 
         void CreateBlessingAura()

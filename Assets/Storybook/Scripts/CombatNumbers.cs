@@ -91,8 +91,10 @@ namespace Storybook
                 CombatNumberKind.Heal => (new Color(.66f, 1f, .44f), 1f),
                 _ => (Color.white, 1f)
             };
+            // Display only: round half away from zero; a real change below 0.5 still shows as 1.
+            long shown = System.Math.Max(1L, (long)System.Math.Round((double)amount, System.MidpointRounding.AwayFromZero));
             string label = (kind == CombatNumberKind.Heal ? "+" : "") +
-                amount.ToString(amount < .01f ? "0.#######" : "0.##", System.Globalization.CultureInfo.InvariantCulture);
+                shown.ToString(System.Globalization.CultureInfo.InvariantCulture);
             for (int i = 0; i < label.Length; i++)
             {
                 int glyph = Characters.IndexOf(label[i]);
