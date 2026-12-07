@@ -6,6 +6,7 @@ namespace Storybook
 {
     public sealed class AzureSlashProjectile : MonoBehaviour
     {
+        const float WallProbeHalfWidth = .12f;
         readonly HashSet<AttackTarget> hitTargets = new HashSet<AttackTarget>();
         Transform owner;
         HongGildong attacker;
@@ -99,10 +100,15 @@ namespace Storybook
             if (step <= 0f) return;
             var hits = Physics.BoxCastAll(transform.position, halfExtents, direction,
                 transform.rotation, step, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+            // Walls use a thin probe through the blade's center. The full-width box stays for hitting
+            // enemies, but it made a slash vanish when only its edge grazed a wall or pillar beside it.
+            var wallHits = Physics.BoxCastAll(transform.position,
+                new Vector3(Mathf.Min(WallProbeHalfWidth, halfExtents.x), halfExtents.y, halfExtents.z), direction,
+                transform.rotation, step, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
 
             float wallDistance = float.PositiveInfinity;
             RaycastHit nearestWall = default;
-            foreach (RaycastHit hit in hits)
+            foreach (RaycastHit hit in wallHits)
             {
                 if (hit.collider.isTrigger || hit.collider.transform.IsChildOf(owner)) continue;
                 if (hit.collider.GetComponentInParent<AttackTarget>() != null || hit.distance >= wallDistance) continue;
@@ -128,6 +134,12 @@ namespace Storybook
             }
 
             bool hitWall = wallDistance <= step;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            // Click the log line to select the collider that stopped the slash.
+            if (hitWall)
+                Debug.Log($"[Azure Slash] stopped by '{nearestWall.collider.name}' " +
+                          $"({GetPath(nearestWall.collider.transform)})", nearestWall.collider);
+#endif
             float travelled = hitWall && canReturn && flight == FlightState.Outbound
                 ? Mathf.Max(0f, wallDistance - .025f)
                 : Mathf.Min(step, wallDistance);
@@ -149,6 +161,15 @@ namespace Storybook
             else if (flight == FlightState.Returning && (hitWall || step >= available))
                 Expire();
         }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        static string GetPath(Transform node)
+        {
+            string path = node.name;
+            for (var parent = node.parent; parent != null; parent = parent.parent) path = parent.name + "/" + path;
+            return path;
+        }
+#endif
 
         void BeginReturn()
         {

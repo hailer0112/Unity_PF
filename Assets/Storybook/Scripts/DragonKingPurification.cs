@@ -7,7 +7,10 @@ namespace Storybook
     public sealed class DragonKingPurification : MonoBehaviour
     {
         [SerializeField] PlayerHealth player;
-        [SerializeField] ChapterClearScreen clearScreenPrefab;
+        [Header("Return Portal")]
+        [SerializeField] GameObject returnPortalEffect;
+        [SerializeField] Color returnPortalTint = new(1f, .78f, .38f, 1f);
+        [SerializeField, Min(0f)] float returnPortalDistance = 2.6f;
         [SerializeField, Min(.1f)] float duration = 3.2f;
 
         MonsterHealth health;
@@ -15,7 +18,7 @@ namespace Storybook
         DragonKingTridentSlam combat;
         Animator animator;
         HongGildong controls;
-        ChapterClearScreen clearScreen;
+        ArchiveReturnPortal returnPortal;
         float elapsed;
         bool started, finished, ownsPlayerLock, previousProtection, controlsWereEnabled;
 
@@ -55,9 +58,11 @@ namespace Storybook
             look.RenderPurification(progress);
             if (progress < 1f) return;
 
+            // The player walks to the portal and confirms the return instead of a forced clear screen.
             finished = true;
-            clearScreen = Instantiate(clearScreenPrefab);
-            clearScreen.Show(ReleasePlayer);
+            ReleasePlayer();
+            returnPortal = ArchiveReturnPortal.Open(returnPortalEffect,
+                combat.FloorPointInFront(returnPortalDistance), returnPortalTint, controls);
         }
 
         void ReleasePlayer()
@@ -72,7 +77,7 @@ namespace Storybook
         void OnDisable()
         {
             if (health != null) health.Died -= Begin;
-            if (clearScreen != null) Destroy(clearScreen.gameObject);
+            if (returnPortal != null) Destroy(returnPortal.gameObject);
             ReleasePlayer();
         }
     }

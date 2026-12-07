@@ -22,6 +22,7 @@ namespace Storybook
         PlayerHealth health;
         PalaceDungeon dungeon;
         int line;
+        string[] current;
         Texture2D pixel;
         Font font;
         GUIStyle title, body, hint;
@@ -51,13 +52,14 @@ namespace Storybook
                 if (health == null || health.IsDead || StorybookTransition.IsBusy ||
                     !PlayerInRange(out _) || keyboard?.escapeKey.wasPressedThisFrame == true)
                     EndInteraction();
-                else if (keyboard?.fKey.wasPressedThisFrame == true && ++line >= (lines?.Length ?? 0))
+                else if (keyboard?.fKey.wasPressedThisFrame == true && ++line >= (current?.Length ?? 0))
                     EndInteraction();
                 return;
             }
 
             if (keyboard?.fKey.wasPressedThisFrame != true || !CanApproach(out Vector3 offset)) return;
             line = 0;
+            current = SelectLines();
             active = this;
             player.enabled = false;
             FacePlayer(offset);
@@ -81,6 +83,10 @@ namespace Storybook
         }
 
         protected virtual bool CanStart(HongGildong candidate) => true;
+        // Chosen once when a conversation starts and kept until it ends.
+        protected virtual string[] SelectLines() => lines;
+        // Called only when a conversation that was open closes, however it closed.
+        protected virtual void OnConversationEnded() { }
         protected virtual void FacePlayer(Vector3 offset) { }
         protected virtual void FaceFront() { }
 
@@ -90,6 +96,7 @@ namespace Storybook
             active = null;
             closedFrame = Time.frameCount;
             FaceFront();
+            OnConversationEnded();
             if (player != null && player.gameObject.activeInHierarchy && health != null && !health.IsDead &&
                 !StorybookTransition.IsBusy)
                 player.enabled = true;
@@ -121,9 +128,9 @@ namespace Storybook
                 var panel = new Rect((width - panelWidth) * .5f, height - 188f, panelWidth, 135f);
                 Frame(panel);
                 GUI.Label(new Rect(panel.x + 18, panel.y + 10, panel.width - 36, 28), DisplayName, title);
-                if (lines != null && line < lines.Length)
-                    GUI.Label(new Rect(panel.x + 18, panel.y + 42, panel.width - 36, 57), lines[line], body);
-                string action = line + 1 < (lines?.Length ?? 0) ? "F — 다음" : "F — 닫기";
+                if (current != null && line < current.Length)
+                    GUI.Label(new Rect(panel.x + 18, panel.y + 42, panel.width - 36, 57), current[line], body);
+                string action = line + 1 < (current?.Length ?? 0) ? "F — 다음" : "F — 닫기";
                 GUI.Label(new Rect(panel.x + 14, panel.yMax - 31, panel.width - 28, 24), action + "   Esc — 종료", hint);
             }
             else

@@ -7180,20 +7180,21 @@ MonoBehaviour:
   weaponArt: {fileID: 3869166641534607346}
   combatStartDelay: 2
   phaseTwoWindupMultiplier: 0.8
+  phaseTwoRecoveryMultiplier: 0.75
   radius: 2.5
-  windupTime: 1.2
+  windupTime: 0.96
   damage: 25
   recoveryTime: 1
   repeatDelay: 1.25
   repeatForTesting: 1
   eruptionRadius: 1.8
-  eruptionWindupTime: 1.4
+  eruptionWindupTime: 1.12
   eruptionDamage: 20
   eruptionRecoveryTime: 0.8
   eruptionRange: 9
   freeArmLift: -16
   palmEffectOffset: {x: -0.9, y: -0.85}
-  waveWindupTime: 1.5
+  waveWindupTime: 1.2
   waveWidthRatio: 0.6
   waveSpeed: 8
   waveDamage: 20
@@ -7229,7 +7230,9 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Storybook.DragonKingPurification
   player: {fileID: 0}
-  clearScreenPrefab: {fileID: 3648926516974873753, guid: 9499fb2582c8ea345b648c9cfdf226d5, type: 3}
+  returnPortalEffect: {fileID: 6718917004043220981, guid: 283f007796255d54dab764b891c5d905, type: 3}
+  returnPortalTint: {r: 1, g: 0.78, b: 0.38, a: 1}
+  returnPortalDistance: 2.6
   duration: 3.2
 --- !u!4 &9118212781045717928 stripped
 Transform:

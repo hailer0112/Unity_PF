@@ -11,6 +11,16 @@ namespace Storybook
         [SerializeField] SpriteRenderer artwork;
         [SerializeField] Sprite front, right, back, left;
 
+        [Header("Lines by situation")]
+        [SerializeField, TextArea] string[] firstMeetingLines;
+        [SerializeField, TextArea] string[] afterDefeatLines;
+        [SerializeField, TextArea] string[] afterClearLines;
+        [SerializeField, TextArea] string[] idleLines;
+
+        // Session only: there is no save data, so a restart begins with the first meeting again.
+        static bool met;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetSession() => met = false;
         ArchiveStoryEntrance entrance;
         Transform visual;
         Vector3 restPosition;
@@ -40,6 +50,19 @@ namespace Storybook
         }
 
         protected override bool CanStart(HongGildong candidate) => entrance == null || !entrance.CanUse(candidate);
+
+        protected override string[] SelectLines() => StorybookTransition.ArchiveArrival switch
+        {
+            StorybookTransition.Reason.Purification => afterClearLines,
+            StorybookTransition.Reason.Defeat => afterDefeatLines,
+            _ => met ? idleLines : firstMeetingLines
+        };
+
+        protected override void OnConversationEnded()
+        {
+            met = true;
+            StorybookTransition.ConsumeArchiveArrival();
+        }
 
         protected override void FacePlayer(Vector3 offset)
         {

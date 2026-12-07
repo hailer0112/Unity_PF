@@ -17,6 +17,12 @@ namespace Storybook
 
         internal static bool IsBusy => active != null;
 
+        // Why the player last arrived in the archive, for Elysia's lines. Cleared once she has spoken about it.
+        internal static Reason? ArchiveArrival { get; private set; }
+        internal static void ConsumeArchiveArrival() => ArchiveArrival = null;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetSession() => ArchiveArrival = null;
+
         internal static bool TryBegin(string destination, Reason reason, HongGildong player, GameObject effect = null)
         {
             if (IsBusy || !Application.CanStreamedLevelBeLoaded(destination)) return false;
@@ -92,6 +98,7 @@ namespace Storybook
                 void OnArrival(Scene scene, LoadSceneMode mode)
                 {
                     if (scene.name != destination) return;
+                    if (destination == ArchiveScene) ArchiveArrival = reason;
                     foreach (var root in scene.GetRootGameObjects())
                     {
                         arrived = root.GetComponentInChildren<HongGildong>();

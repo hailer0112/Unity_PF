@@ -24,7 +24,7 @@ namespace Storybook
         Font font;
         GUIStyle body, heading, right;
 
-        internal static bool BlocksGameplay => active != null || closedFrame == Time.frameCount || PauseMenu.BlocksGameplay || TrialUpgradePanel.BlocksGameplay || PalaceDungeonMinimap.FullMapBlocksGameplay;
+        internal static bool BlocksGameplay => active != null || closedFrame == Time.frameCount || PauseMenu.BlocksGameplay || TrialUpgradePanel.BlocksGameplay || PalaceDungeonMinimap.FullMapBlocksGameplay || ArchiveReturnPortal.BlocksGameplay;
 
         internal void Initialize(PlayerHealth health)
         {

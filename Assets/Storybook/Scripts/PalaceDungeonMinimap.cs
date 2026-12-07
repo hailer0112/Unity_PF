@@ -428,7 +428,7 @@ namespace Storybook
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
             var recovery = currentRoom.Recovery;
-            string prompt = dungeon.PortalPrompt ?? (recovery != null ? recovery.Prompt : null) ?? dungeon.ChestPrompt ?? dungeon.TrialAltarPrompt;
+            string prompt = ArchiveReturnPortal.ActivePrompt ?? dungeon.PortalPrompt ?? (recovery != null ? recovery.Prompt : null) ?? dungeon.ChestPrompt ?? dungeon.TrialAltarPrompt;
             float hudTop = playerHud != null ? playerHud.SkillRowTop / scale : 104f;
             float bottom = height - hudTop - 13f;
             if (prompt != null) bottom = DrawMessage(width, bottom, prompt, prompt.Contains('\n') ? 620f : 390f) - 8f;

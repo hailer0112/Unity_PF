@@ -8,7 +8,7 @@ namespace Storybook
     [DisallowMultipleComponent]
     public sealed partial class PalaceDungeon : MonoBehaviour
     {
-        const int LastRegularFloor = 3;
+        internal const int LastRegularFloor = 3;
         // Well beyond one floor's grid. Any world-space effects still expiring stay at their original position.
         [System.Serializable]
         internal struct MonsterBalance

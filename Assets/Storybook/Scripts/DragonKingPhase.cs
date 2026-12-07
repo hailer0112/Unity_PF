@@ -14,6 +14,14 @@ namespace Storybook
         [SerializeField] SpriteRenderer aura, burst, tridentGlow, palmGlow;
         [SerializeField] SpriteRenderer[] embers;
 
+        [Header("Phase 2 entry presentation (visual only)")]
+        [SerializeField] string transitionMessage = "침식이 용왕을 집어삼킵니다";
+        [SerializeField, Min(.1f)] float messageDuration = 2.4f;
+        [SerializeField] Color screenFlash = new(.78f, .04f, .12f, .30f);
+        [SerializeField, Min(.01f)] float screenFlashDuration = .55f;
+        [SerializeField, Min(0f)] float surgeShakeStrength = .16f, surgeShakeDuration = .32f;
+        [SerializeField, Min(0f)] float releaseShakeStrength = .12f, releaseShakeDuration = .22f;
+
         static readonly int Intensity = Shader.PropertyToID("_CorruptionIntensity");
         static readonly int Purified = Shader.PropertyToID("_Purified");
         SpriteRenderer eyeLeft, eyeRight;
@@ -25,6 +33,9 @@ namespace Storybook
         double startedAt;
         float previousAnimatorSpeed;
         Phase phase;
+        float presentationStartedAt = float.NegativeInfinity;
+        Font messageFont;
+        GUIStyle messageStyle, messageShadow;
 
         internal bool IsSecondPhase => isActiveAndEnabled && phase == Phase.Second;
 
@@ -63,6 +74,8 @@ namespace Storybook
                 animator.speed = 0f;
                 phase = Phase.Transition;
                 ApplyLook(true);
+                presentationStartedAt = Time.time;
+                Shake(surgeShakeStrength, surgeShakeDuration);
             }
 
             if (phase == Phase.First) return false;
@@ -71,6 +84,7 @@ namespace Storybook
             {
                 animator.speed = previousAnimatorSpeed;
                 phase = Phase.Second;
+                Shake(releaseShakeStrength, releaseShakeDuration);
             }
 
             float progress = Mathf.Clamp01(elapsed / transitionDuration);
@@ -113,6 +127,64 @@ namespace Storybook
                 color.a = Mathf.Sin(age * Mathf.PI) * (.58f + surge * .30f);
                 ember.color = color;
             }
+        }
+
+        static void Shake(float strength, float duration)
+        {
+            var view = Camera.main;
+            if (view != null && view.TryGetComponent(out ClearingCamera follow))
+                follow.RequestImpactShake(strength, duration);
+        }
+
+        // Red screen pulse plus a short banner under the boss HP bar. Scaled time, so it holds while paused.
+        void OnGUI()
+        {
+            float age = Time.time - presentationStartedAt;
+            if (age < 0f || age > Mathf.Max(messageDuration, screenFlashDuration) || health.IsDead) return;
+            if (Event.current.type != EventType.Repaint) return;
+
+            Color previous = GUI.color;
+            int depth = GUI.depth;
+            GUI.depth = -900;
+            if (age < screenFlashDuration)
+            {
+                Color flash = screenFlash;
+                flash.a *= 1f - Mathf.SmoothStep(0f, 1f, age / screenFlashDuration);
+                GUI.color = flash;
+                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+            }
+
+            if (age < messageDuration && !string.IsNullOrEmpty(transitionMessage))
+            {
+                if (messageStyle == null) PrepareMessageStyle();
+                float fade = Mathf.Min(Mathf.InverseLerp(0f, .25f, age), Mathf.InverseLerp(messageDuration, messageDuration - .6f, age));
+                float scale = Mathf.Clamp(Screen.height / 650f, .6f, 2.2f);
+                messageStyle.fontSize = Mathf.RoundToInt(30 * scale);
+                messageShadow.fontSize = messageStyle.fontSize;
+                // A slight settle from 108% to 100% as the banner appears.
+                float grow = Mathf.Lerp(1.08f, 1f, Mathf.SmoothStep(0f, 1f, age / .35f));
+                var rect = new Rect(0, Screen.height * .30f - 30f * scale, Screen.width, 60f * scale);
+                Matrix4x4 matrix = GUI.matrix;
+                GUIUtility.ScaleAroundPivot(new Vector2(grow, grow), rect.center);
+                GUI.color = new Color(0f, 0f, 0f, .85f * fade);
+                GUI.Label(new Rect(rect.x + 2f * scale, rect.y + 2f * scale, rect.width, rect.height), transitionMessage, messageShadow);
+                GUI.color = new Color(1f, 1f, 1f, fade);
+                GUI.Label(rect, transitionMessage, messageStyle);
+                GUI.matrix = matrix;
+            }
+
+            GUI.color = previous;
+            GUI.depth = depth;
+        }
+
+        void PrepareMessageStyle()
+        {
+            messageFont = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Noto Sans CJK KR", "Apple SD Gothic Neo" }, 30);
+            messageStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            if (messageFont != null) messageStyle.font = messageFont;
+            messageStyle.normal.textColor = new Color(1f, .42f, .40f);
+            messageShadow = new GUIStyle(messageStyle);
+            messageShadow.normal.textColor = Color.black;
         }
 
         static void SetGlow(SpriteRenderer sprite, Vector3 scale, float alpha)
@@ -193,6 +265,7 @@ namespace Storybook
         void OnDestroy()
         {
             if (corruption != null) Destroy(corruption);
+            if (messageFont != null) Destroy(messageFont);
         }
     }
 }

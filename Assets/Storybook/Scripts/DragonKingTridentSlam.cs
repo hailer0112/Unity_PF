@@ -22,10 +22,12 @@ namespace Storybook
         [Header("Encounter")]
         [SerializeField, Min(0f)] float combatStartDelay = 2f;
         [SerializeField, Min(.01f)] float phaseTwoWindupMultiplier = .8f;
+        [SerializeField, Min(.01f), Tooltip("Phase 2 scale for recovery time and the pause before the next pattern.")]
+        float phaseTwoRecoveryMultiplier = .75f;
 
         [Header("Trident Slam")]
         [SerializeField, Min(.01f)] float radius = 2.5f;
-        [SerializeField, Min(.01f)] float windupTime = 1.2f;
+        [SerializeField, Min(.01f)] float windupTime = .96f;
         [SerializeField, Min(0f)] float damage = 25f;
         [SerializeField, Min(.01f)] float recoveryTime = 1f;
         [SerializeField, Min(0f)] float repeatDelay = 1.25f;
@@ -33,7 +35,7 @@ namespace Storybook
 
         [Header("Corruption Eruption")]
         [SerializeField, Min(.01f)] float eruptionRadius = 1.8f;
-        [SerializeField, Min(.01f)] float eruptionWindupTime = 1.4f;
+        [SerializeField, Min(.01f)] float eruptionWindupTime = 1.12f;
         [SerializeField, Min(0f)] float eruptionDamage = 20f;
         [SerializeField, Min(.01f)] float eruptionRecoveryTime = .8f;
         [SerializeField, Min(.01f)] float eruptionRange = 9f;
@@ -41,7 +43,7 @@ namespace Storybook
         [SerializeField] Vector2 palmEffectOffset = new Vector2(-.9f, -.85f);
 
         [Header("Tidal Wave")]
-        [SerializeField, Min(.01f)] float waveWindupTime = 1.5f;
+        [SerializeField, Min(.01f)] float waveWindupTime = 1.2f;
         [SerializeField, Range(.05f, 1f)] float waveWidthRatio = .60f;
         [SerializeField, Min(.1f)] float waveSpeed = 8f;
         [SerializeField, Min(0f)] float waveDamage = 20f;
@@ -430,7 +432,7 @@ namespace Storybook
                 Pattern.TidalWave => waveRecoveryTime,
                 _ => eruptionRecoveryTime
             };
-            float progress = Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration));
+            float progress = Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration * PhaseTwoRecoveryScale));
             PoseRecovery(progress);
             if (pattern == Pattern.Trident) UpdateShock(elapsed);
             if (pattern == Pattern.TidalWave && waveActive) TickWave(elapsed);
@@ -438,8 +440,10 @@ namespace Storybook
             if (!arenaActive || progress < 1f || waveActive) return;
             stage = Stage.Idle;
             shock.enabled = false;
-            readyAt = now + repeatDelay;
+            readyAt = now + repeatDelay * PhaseTwoRecoveryScale;
         }
+
+        float PhaseTwoRecoveryScale => phase != null && phase.IsSecondPhase ? phaseTwoRecoveryMultiplier : 1f;
 
         void TickWave(float elapsed)
         {
@@ -617,6 +621,20 @@ namespace Storybook
             grip.rotation = Quaternion.LookRotation(normal, shaft) * Quaternion.FromToRotation(tip.localPosition, Vector3.up);
             bowedPose.gripRotation = grip.localRotation;
             Apply(defeatStart);
+        }
+
+        // A floor point in front of the king, kept inside the arena, for the post-clear return portal.
+        internal Vector3 FloorPointInFront(float distance)
+        {
+            Vector3 front = Vector3.ProjectOnPlane(-transform.forward, Vector3.up).normalized;
+            Vector3 point = transform.position + front * distance;
+            if (arenaFloor == null) return point;
+            Bounds bounds = arenaFloor.bounds;
+            point.x = Mathf.Clamp(point.x, bounds.min.x + 1f, bounds.max.x - 1f);
+            point.z = Mathf.Clamp(point.z, bounds.min.z + 1f, bounds.max.z - 1f);
+            var ray = new Ray(new Vector3(point.x, bounds.max.y + 1f, point.z), Vector3.down);
+            point.y = arenaFloor.Raycast(ray, out RaycastHit hit, 2f + bounds.size.y) ? hit.point.y : bounds.max.y;
+            return point;
         }
 
         internal void PoseDefeat(float progress)

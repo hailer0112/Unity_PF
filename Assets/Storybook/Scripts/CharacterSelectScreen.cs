@@ -152,7 +152,9 @@ namespace Storybook
                 skillButton.gameObject.AddComponent<EventTrigger>().triggers.Add(hover);
             }
 
-            Label(root, "WASD 이동 · 좌클릭 공격 · SPACE 대시 · F 상호작용 · TAB 인벤토리 · F1 관리자", 318, 913, 1049, 34, 18, Paper);
+            // The F1 developer menu only exists in the Editor and development builds.
+            Label(root, "WASD 이동 · 좌클릭 공격 · SPACE 대시 · F 상호작용 · TAB 인벤토리 · M 지도" +
+                (Debug.isDebugBuild ? " · F1 관리자" : ""), 318, 913, 1049, 34, 18, Paper);
             Panel(root, "Navigation plate", 443, 795, 793, 108, frame);
             back = MakeButton(root, "뒤로 가기", 458, 805, 344, 85, () => Navigate("TitleScene", false));
             Label(back.transform, "‹   뒤로 가기", 0, 0, 344, 85, 35, Paper, FontStyle.Bold);
