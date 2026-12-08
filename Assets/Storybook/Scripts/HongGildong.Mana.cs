@@ -8,7 +8,7 @@ namespace Storybook
         [Header("Mana")]
         [SerializeField, Min(1f)] float maxMP = 100f;
         [SerializeField, Min(0f)] float startingMP = 100f;
-        [SerializeField, Min(0f)] float manaPerBasicAttack = 5f;
+        [SerializeField, Min(0f)] float manaPerBasicAttack = 3f;
         [SerializeField, Min(0f)] float azureSlashManaCost = 15f;
         [SerializeField, Min(0f)] float cloneSlashManaCost = 25f;
         [SerializeField, Min(0f)] float windstepManaCost = 20f;

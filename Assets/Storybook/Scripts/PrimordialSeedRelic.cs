@@ -66,7 +66,7 @@ namespace Storybook
                 $"{stage}\n다음 성장까지   {player.SeedKills % KillsPerGrowth} / {KillsPerGrowth}";
         }
 
-        internal string GrowthNotice(bool evolved) => evolved ? "태초의 씨앗 — 최대 성장" :
+        internal string GrowthNotice(bool evolved) => evolved ? StageName(MaxGrowth) :
             $"최대 HP +{Number(MaxHealthPerGrowth)}  ·  공격력 +{Percent(AttackBonusPerGrowth)}";
 
         static string Number(float value) => value.ToString("G", CultureInfo.InvariantCulture);

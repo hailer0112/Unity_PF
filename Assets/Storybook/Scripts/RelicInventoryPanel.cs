@@ -10,6 +10,7 @@ namespace Storybook
         static readonly Color Gold = new(.80f, .64f, .36f);
         static readonly Color Ink = new(.94f, .90f, .80f);
         static readonly Color Muted = new(.72f, .69f, .73f);
+        static readonly Color Parchment = new(.78f, .68f, .55f);
         static readonly Color Panel = new(.075f, .064f, .12f);
         static readonly Color Well = new(.105f, .093f, .16f);
         static RelicInventoryPanel active;
@@ -21,8 +22,8 @@ namespace Storybook
         bool tabHeld, showSkillUpgrades;
         int selected;
         Vector2 scroll;
-        Font font;
-        GUIStyle body, heading, right;
+        Font font, storyFont;
+        GUIStyle body, heading, right, story;
 
         internal static bool BlocksGameplay => active != null || closedFrame == Time.frameCount || PauseMenu.BlocksGameplay || TrialUpgradePanel.BlocksGameplay || PalaceDungeonMinimap.FullMapBlocksGameplay || ArchiveReturnPortal.BlocksGameplay;
 
@@ -73,6 +74,7 @@ namespace Storybook
         void OnDestroy()
         {
             if (font != null) Destroy(font);
+            if (storyFont != null) Destroy(storyFont);
         }
 
         void OnGUI()
@@ -175,8 +177,9 @@ namespace Storybook
             float textWidth = view.width - 22;
             float descriptionHeight = TextHeight(relic.Description, textWidth);
             float effectHeight = string.IsNullOrEmpty(activeEffect) ? 0f : TextHeight(activeEffect, textWidth);
-            float flavorHeight = TextHeight(relic.FlavorText, textWidth);
-            float contentHeight = descriptionHeight + effectHeight + flavorHeight + 24f;
+            string flavor = string.IsNullOrWhiteSpace(relic.FlavorText) ? null : $"「{relic.FlavorText.Trim()}」";
+            float flavorHeight = flavor == null ? 0f : Mathf.Ceil(story.CalcHeight(new GUIContent(flavor), textWidth)) + 3f;
+            float contentHeight = descriptionHeight + effectHeight + flavorHeight + 36f;
             scroll = GUI.BeginScrollView(view, scroll, new Rect(0, 0, textWidth, contentHeight));
             float y = 0f;
             GUI.Label(new Rect(0, y, textWidth, descriptionHeight), relic.Description, body);
@@ -189,7 +192,13 @@ namespace Storybook
                 GUI.contentColor = previous;
                 y += effectHeight + 10f;
             }
-            GUI.Label(new Rect(0, y, textWidth, flavorHeight), relic.FlavorText, body);
+            if (flavor != null)
+            {
+                y += 2f;
+                Fill(new Rect(0, y, Mathf.Min(220f, textWidth), 1), new Color(Gold.r, Gold.g, Gold.b, .55f));
+                y += 10f;
+                GUI.Label(new Rect(0, y, textWidth, flavorHeight), flavor, story);
+            }
             GUI.EndScrollView();
         }
 
@@ -218,6 +227,10 @@ namespace Storybook
             if (font != null) body.font = font;
             heading = new GUIStyle(body) { fontSize = 23, fontStyle = FontStyle.Bold };
             right = new GUIStyle(body) { alignment = TextAnchor.MiddleRight, fontSize = 21, normal = { textColor = Muted } };
+            // Storybook-style serif for each relic's tale; falls back to the body font when missing.
+            storyFont = Font.CreateDynamicFontFromOSFont(new[] { "Batang", "BatangChe", "Noto Serif CJK KR", "AppleMyungjo", "Malgun Gothic" }, 16);
+            story = new GUIStyle(body) { fontSize = 15, normal = { textColor = Parchment } };
+            if (storyFont != null) story.font = storyFont;
         }
 
         internal static void Frame(Rect rect, Color edge, Color background)

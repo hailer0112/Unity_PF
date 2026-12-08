@@ -111,6 +111,7 @@ namespace Storybook
         {
             health = GetComponent<MonsterHealth>();
             phase = GetComponent<DragonKingPhase>();
+            if (!TryGetComponent<DragonKingHitFlash>(out _)) gameObject.AddComponent<DragonKingHitFlash>();
             if (player == null || arenaFloor == null || dais == null || shoulder == null || grip == null || tip == null || weaponArt == null)
             {
                 Debug.LogError("Trident Slam needs its player, floor and rig references.", this);

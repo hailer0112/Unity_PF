@@ -303,8 +303,7 @@ namespace Storybook
             }
             if (cloneBurstPrefab == null) cloneBurstPrefab = Resources.Load<CloneAfterimageBurstVisual>("CloneAfterimageBurst");
             if (cloneBurstPrefab != null) Instantiate(cloneBurstPrefab).Play(center, radius);
-            if (hitMonster && Camera.main is Camera view && view.TryGetComponent(out ClearingCamera feedback))
-                feedback.RequestCloneSlashShake();
+            if (hitMonster) ClearingCamera.SkillImpactShake(ClearingCamera.SkillImpact.AfterimageBurst);
         }
 
         void StrikeCloneSlash(Vector3 origin, Vector3 direction)

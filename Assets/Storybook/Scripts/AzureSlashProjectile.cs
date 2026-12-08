@@ -220,6 +220,7 @@ namespace Storybook
             if (burstPrefab == null) burstPrefab = Resources.Load<AzureSlashBurstVisual>("AzureSlashBurst");
             if (burstPrefab != null)
                 Instantiate(burstPrefab).Play(contact + Vector3.up * .02f, burstRadius);
+            ClearingCamera.SkillImpactShake(ClearingCamera.SkillImpact.StormBurst);
         }
         static void PlayImpact(Vector3 contact)
         {

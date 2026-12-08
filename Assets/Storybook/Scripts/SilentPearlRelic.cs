@@ -15,11 +15,7 @@ namespace Storybook
         public override string Description => base.Description?
             .Replace("{reduction}", Percent(ManaCostReduction));
 
-        internal override string DescribeActiveEffect(PlayerHealth player)
-        {
-            var hero = player.GetComponent<HongGildong>();
-            return $"{effectName}\n현재 MP 소모량 감소율   {Percent(hero.SkillManaCostReduction)}";
-        }
+        internal override string DescribeActiveEffect(PlayerHealth player) => effectName;
 
         static string Percent(decimal rate) => rate.ToString("0.##%", CultureInfo.InvariantCulture);
 

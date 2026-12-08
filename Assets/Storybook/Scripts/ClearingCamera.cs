@@ -19,6 +19,11 @@ namespace Storybook
         [Header("Clone Slash Hit Shake")]
         [SerializeField, Range(0f, BasicHitShakeStrength)] float cloneSlashShakeStrength = .04f;
         [SerializeField, Range(0f, BasicHitShakeDuration)] float cloneSlashShakeDuration = .065f;
+        [Header("Skill Impact Shake (strength, duration)")]
+        [SerializeField] Vector2 stormBurstShake = new(.08f, .10f);
+        [SerializeField] Vector2 windPressureShake = new(.085f, .10f);
+        [SerializeField] Vector2 afterimageBurstShake = new(.09f, .12f);
+        [SerializeField] Vector2 typhoonFinaleShake = new(.12f, .14f);
         Camera view;
         Vector3 velocity;
         double hitShakeStartedAt, hitShakeUntil;
@@ -92,6 +97,26 @@ namespace Storybook
 
         internal void RequestCloneSlashShake() =>
             QueueHitShake(cloneSlashShakeStrength, cloneSlashShakeDuration);
+
+        internal enum SkillImpact { StormBurst, WindPressure, AfterimageBurst, TyphoonFinale }
+
+        internal void RequestSkillImpactShake(SkillImpact impact)
+        {
+            Vector2 shake = impact switch
+            {
+                SkillImpact.StormBurst => stormBurstShake,
+                SkillImpact.WindPressure => windPressureShake,
+                SkillImpact.AfterimageBurst => afterimageBurstShake,
+                _ => typhoonFinaleShake
+            };
+            QueueHitShake(shake.x, shake.y);
+        }
+
+        internal static void SkillImpactShake(SkillImpact impact)
+        {
+            if (Camera.main is Camera view && view.TryGetComponent(out ClearingCamera camera))
+                camera.RequestSkillImpactShake(impact);
+        }
 
         void QueueHitShake(float strength, float duration)
         {

@@ -64,6 +64,8 @@ namespace Storybook
             {
                 DamageTargets(burstDamage);
                 if (!isActiveAndEnabled) return;
+                if (targets.Count > 0 && hitCamera != null)
+                    hitCamera.RequestSkillImpactShake(ClearingCamera.SkillImpact.TyphoonFinale);
                 visuals.Pulse(true);
                 enabled = false;
                 Destroy(gameObject, SwordTyphoonVisual.BurstLifetime);

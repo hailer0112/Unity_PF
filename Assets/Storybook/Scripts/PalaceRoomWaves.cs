@@ -196,7 +196,8 @@ namespace Storybook
             Physics.SyncTransforms();
             if (reserved.Exists(slot => !IsFree(slot.prefab, slot.point)))
             {
-                RetryBlockedWave();
+                // Expected when the player walks onto a warning: re-place quietly.
+                RetryBlockedWave(report: false);
                 return;
             }
 
@@ -218,9 +219,9 @@ namespace Storybook
             return true;
         }
 
-        void RetryBlockedWave()
+        void RetryBlockedWave(bool report = true)
         {
-            if (!reportedBlocked)
+            if (report && !reportedBlocked)
             {
                 Debug.LogError($"[PalaceRoomWaves] {room.transform.parent?.name}/{room.name}: wave " +
                     $"{nextWave + 1}/{plan.Length} could not reserve all {plan[nextWave].Length} spawn positions " +

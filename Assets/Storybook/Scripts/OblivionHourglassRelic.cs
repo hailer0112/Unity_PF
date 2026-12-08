@@ -17,8 +17,7 @@ namespace Storybook
 
         public override string Description => base.Description?.Replace("{reduction}", ReductionText);
 
-        internal override string DescribeActiveEffect(PlayerHealth player) =>
-            $"{effectName}\n다른 스킬의 남은 쿨타임 감소   {ReductionText}";
+        internal override string DescribeActiveEffect(PlayerHealth player) => effectName;
 
         internal void PlayTimeDistortion(Transform caster)
         {

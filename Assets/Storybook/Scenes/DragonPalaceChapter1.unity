@@ -334,7 +334,7 @@ MonoBehaviour:
   - {fileID: -1506142104102278121, guid: aed38135cd2c4d4b8503fe50319c2e7b, type: 3}
   maxMP: 100
   startingMP: 100
-  manaPerBasicAttack: 5
+  manaPerBasicAttack: 3
   azureSlashManaCost: 15
   cloneSlashManaCost: 25
   windstepManaCost: 20
