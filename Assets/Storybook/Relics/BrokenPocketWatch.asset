@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: broken-pocket-watch
   displayName: 부서진 회중시계
-  description: 기본 공격 적중 시 {chance} 확률로 적을 {stop}초간 멈춥니다. (내부 쿨타임 {cooldown}초)
-  flavorText:
-  sourceStory:
+  description: 기본 공격 적중 시 {chance} 확률로 적을 {stop}초간 멈춥니다.
+  flavorText: 늦었다며 쉼 없이 달리던 토끼의 시계는, 부서진 뒤에야 비로소 시간을 붙잡았다.
+  sourceStory: 이상한 나라의 앨리스
   icon: {fileID: 21300000, guid: fb8651ea755d48d6aaa76b66edeb45f0, type: 3}
   chance: 0.1
   stopDuration: 2

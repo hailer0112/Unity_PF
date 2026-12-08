@@ -35,13 +35,8 @@ namespace Storybook
             .Replace("{heal}", Percent(HealFraction))
             .Replace("{refund}", RefundFraction == 1f ? "전량" : Percent(RefundFraction));
 
-        internal override string DescribeActiveEffect(PlayerHealth player)
-        {
-            double total = TotalWeight;
-            return total > 0d
-                ? $"{effectName}\n소원 선택 비율   생명 {Percent(LifeWeight / total)} · 마력 {Percent(ManaWeight / total)} · 시간 {Percent(TimeWeight / total)}"
-                : effectName;
-        }
+        internal override string DescribeActiveEffect(PlayerHealth player) =>
+            TotalWeight > 0d ? $"{effectName}\n생명의 소원, 마력의 소원, 시간의 소원" : effectName;
 
         static string Percent(double value) => value.ToString("0.##%", CultureInfo.InvariantCulture);
 

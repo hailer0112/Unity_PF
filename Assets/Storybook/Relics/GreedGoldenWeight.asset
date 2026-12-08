@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: greed-golden-weight
   displayName: 탐욕의 황금추
-  description: 보유한 이야기 파편 100개당 공격력이 5% 증가합니다. (최대 25%)
+  description: 보유한 이야기 파편 100개당 공격력이 5% 증가합니다. 최대 25%.
   flavorText: 황금의 무게에 취한 자는 그것을 내려놓는 순간 자신의 힘마저 잃게 된다.
   sourceStory: 금도끼 은도끼
   icon: {fileID: 21300000, guid: 2555adf845c848748656fefa13c61956, type: 3}

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: cursed-footsteps
   displayName: 저주받은 발걸음
-  description: 대시 중 적을 관통할 수 있습니다. 대시 이동 경로에 {duration}초간 저주 장판을 생성합니다. 장판에 닿은 적은 즉시 {damage}의 피해를 받으며, 이후 {interval} {damage}의 피해를 받고 이동속도가 {slow} 감소합니다.
+  description: 대시 중 적을 관통하며, 지나간 자리에 {duration}초간 저주 장판을 남깁니다. 장판 위의 적은 {interval} {damage}의 피해를 받고 이동속도가 {slow} 감소합니다.
   flavorText: 멈추고 싶다는 간절한 바람에도 저주받은 발걸음은 멈추지 않았다.
   sourceStory: 빨간 구두
   icon: {fileID: 21300000, guid: c44917d693594805aa6127788067c53b, type: 3}

@@ -14,11 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: wish-devouring-eye
   displayName: 소원을 삼킨 눈동자
-  description: |-
-    스킬 사용 시 {chance} 확률로 다음 세 가지 효과 중 하나가 발동합니다.
-    생명의 소원 · 최대 HP의 {heal} 회복
-    마력의 소원 · 실제 소모한 MP {refund} 반환
-    시간의 소원 · 사용한 스킬의 쿨타임 초기화
+  description: 스킬 사용 시 {chance} 확률로 세 가지 효과 중 하나가 발동합니다.
   flavorText: 소원을 이루어 주는 눈동자는 언제나 그 이상의 대가를 갈망한다.
   sourceStory: 알라딘
   icon: {fileID: 21300000, guid: 4ecb57b2e41f46a7990b55843ea89be9, type: 3}

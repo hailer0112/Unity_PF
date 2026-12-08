@@ -14,16 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: primordial-seed
   displayName: 태초의 씨앗
-  description: 적을 {kills}마리 처치할 때마다 최대 HP가 {maxHP}, 현재 HP가 {currentHP} 증가하며, 공격력이 {attack} 증가합니다. 최대 {cap}회까지 성장합니다.
+  description: 적을 {kills}마리 처치할 때마다 최대 HP가 {maxHP}, 공격력이 {attack} 증가합니다. 최대 {cap}회.
   flavorText: 작은 씨앗 하나가 하늘에 닿았듯, 생명의 가능성에는 끝이 없었다.
   sourceStory: 잭과 콩나무
   icon: {fileID: 21300000, guid: ce20e16e2b2d41fdaa7647a1833de77e, type: 3}
-  killsPerGrowth: 10
-  maxGrowth: 10
-  maxHealthPerGrowth: 3
-  currentHealthPerGrowth: 3
-  attackBonusPerGrowth: 0.03
-  evolvedIcon: {fileID: 21300000, guid: be3e952e637449158bdf48d7c347e6d7, type: 3}
+  killsPerGrowth: 15
+  maxGrowth: 5
+  maxHealthPerGrowth: 6
+  currentHealthPerGrowth: 6
+  attackBonusPerGrowth: 0.06
+  stageNames:
+  - 잠든 씨앗
+  - 움튼 새싹
+  - 뻗어가는 덩굴
+  - 굵어진 줄기
+  - 구름에 닿은 줄기
+  - 하늘에 닿은 콩나무
+  stageIcons:
+  - {fileID: 21300000, guid: ce20e16e2b2d41fdaa7647a1833de77e, type: 3}
+  - {fileID: 21300000, guid: be3e952e637449158bdf48d7c347e6d7, type: 3}
+  - {fileID: 21300000, guid: a38381db944c493c88e884b027410536, type: 3}
+  - {fileID: 21300000, guid: 46e051261e9543679a51d6d9ecdecc0a, type: 3}
+  - {fileID: 21300000, guid: 14436eb2b96d4fc9a439a92c880d8523, type: 3}
+  - {fileID: 21300000, guid: 7a5ef7f0dbbe46339f40bb086cb4982b, type: 3}
   sprout: {fileID: 21300156, guid: c3a40e1c46727b94e959990527f8e7fa, type: 3}
   lifeParticleMaterial: {fileID: 2100000, guid: e546d2d7171981b468cf29388d902e99, type: 2}
   growthDuration: 0.7

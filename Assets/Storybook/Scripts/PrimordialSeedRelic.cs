@@ -9,7 +9,11 @@ namespace Storybook
         [SerializeField, Min(1)] int killsPerGrowth = 10, maxGrowth = 10;
         [SerializeField, Min(0f)] float maxHealthPerGrowth = 3f, currentHealthPerGrowth = 3f;
         [SerializeField, Min(0f)] float attackBonusPerGrowth = .03f;
-        [SerializeField] Sprite evolvedIcon, sprout;
+        [Tooltip("Index = growth count. Missing entries fall back to the nearest earlier stage.")]
+        [SerializeField] string[] stageNames;
+        [Tooltip("Index = growth count. Missing icons fall back to the nearest earlier stage, then the base icon.")]
+        [SerializeField] Sprite[] stageIcons;
+        [SerializeField] Sprite sprout;
         [SerializeField] Material lifeParticleMaterial;
         [SerializeField, Min(.1f)] float growthDuration = .7f, evolutionDuration = 1.2f;
         [SerializeField, Min(.01f)] float growthSize = .37f, evolutionSize = .51f;
@@ -31,8 +35,21 @@ namespace Storybook
         protected internal override float GetAttackBonus(PlayerHealth player) => GrowthLevel(player) * AttackBonusPerGrowth;
         protected internal override void OnAcquired(PlayerHealth player) => player.BeginSeedGrowth();
 
-        internal override Sprite GetOwnedIcon(PlayerHealth player) =>
-            GrowthLevel(player) >= MaxGrowth && evolvedIcon != null ? evolvedIcon : Icon;
+        internal override Sprite GetOwnedIcon(PlayerHealth player)
+        {
+            if (stageIcons != null)
+                for (int i = Mathf.Min(GrowthLevel(player), stageIcons.Length - 1); i >= 0; i--)
+                    if (stageIcons[i] != null) return stageIcons[i];
+            return Icon;
+        }
+
+        string StageName(int level)
+        {
+            if (stageNames != null)
+                for (int i = Mathf.Min(level, stageNames.Length - 1); i >= 0; i--)
+                    if (!string.IsNullOrWhiteSpace(stageNames[i])) return stageNames[i];
+            return $"{level + 1}단계";
+        }
 
         public override string Description => base.Description?
             .Replace("{kills}", KillsPerGrowth.ToString(CultureInfo.InvariantCulture))
@@ -44,10 +61,9 @@ namespace Storybook
         internal override string DescribeActiveEffect(PlayerHealth player)
         {
             int level = GrowthLevel(player);
-            string progress = level >= MaxGrowth ? "최대 성장 완료" :
-                $"다음 성장 진행도   {player.SeedKills % KillsPerGrowth} / {KillsPerGrowth}";
-            return $"현재 성장 단계   {level} / {MaxGrowth}\n{progress}\n" +
-                $"현재 최대 HP 증가   +{Number(GetMaxHealthBonus(player))}\n현재 공격력 증가   +{Percent(GetAttackBonus(player))}";
+            string stage = $"성장 단계   {StageName(level)}";
+            return level >= MaxGrowth ? stage :
+                $"{stage}\n다음 성장까지   {player.SeedKills % KillsPerGrowth} / {KillsPerGrowth}";
         }
 
         internal string GrowthNotice(bool evolved) => evolved ? "태초의 씨앗 — 최대 성장" :
