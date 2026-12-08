@@ -262,6 +262,7 @@ namespace Storybook
             image.raycastTarget = true;
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
+            button.onClick.AddListener(() => GameAudio.Play(Sfx.UiSelect));
             Fill(Label(title, image.transform, 19, Paper).rectTransform, 2);
             return button;
         }

@@ -76,6 +76,7 @@ namespace Storybook
             if (CurrentMP < cost)
             {
                 insufficientManaUntil[(int)skill] = Time.unscaledTimeAsDouble + ManaFeedbackDuration;
+                GameAudio.Play(Sfx.ManaLack);
                 return false;
             }
 

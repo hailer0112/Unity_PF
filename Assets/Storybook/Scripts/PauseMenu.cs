@@ -60,11 +60,13 @@ namespace Storybook
             previousTimeScale = Time.timeScale;
             Time.timeScale = 0f;
             active = this;
+            GameAudio.Play(Sfx.UiOpen);
         }
 
         void Resume()
         {
             if (active != this) return;
+            GameAudio.Play(Sfx.UiClose);
             active = null;
             closedFrame = Time.frameCount;
             confirmingQuit = false;
@@ -99,7 +101,7 @@ namespace Storybook
             RelicInventoryPanel.Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(.018f, .013f, .033f, .78f));
 
             float width = showingSettings ? 440f : 360f;
-            float height = showingSettings ? 320f : confirmingQuit ? 210f : 265f;
+            float height = showingSettings ? 436f : confirmingQuit ? 210f : 265f;
             float scale = Mathf.Min(1.4f, (Screen.width - 24f) / width, (Screen.height - 24f) / height);
             if (scale > 0f)
             {
@@ -133,7 +135,9 @@ namespace Storybook
             bool hovered = rect.Contains(Event.current.mousePosition);
             Color fill = selected ? new Color(.30f, .23f, .16f) : hovered ? new Color(.23f, .18f, .23f) : Well;
             RelicInventoryPanel.Frame(rect, Gold, fill);
-            return GUI.Button(rect, label, buttonLabel);
+            bool clicked = GUI.Button(rect, label, buttonLabel);
+            if (clicked) GameAudio.Play(Sfx.UiSelect);
+            return clicked;
         }
 
         void DrawSettings(float width)
@@ -170,7 +174,17 @@ namespace Storybook
                 PlayerPrefs.Save();
             }
 
-            if (DrawButton(new Rect(24, 262, width - 48, 40), "뒤로")) showingSettings = false;
+            y += 58f;
+            GUI.Label(new Rect(labelX, y, 120, rowHeight), "배경음", rowLabel);
+            step = DrawStepper(new Rect(controlX, y, controlWidth, rowHeight), $"{Mathf.RoundToInt(GameAudio.BgmVolume * 100f)}%");
+            if (step != 0) GameAudio.SetBgmVolume(Mathf.Round((GameAudio.BgmVolume + step * VolumeStep) * 10f) / 10f);
+
+            y += 58f;
+            GUI.Label(new Rect(labelX, y, 120, rowHeight), "효과음", rowLabel);
+            step = DrawStepper(new Rect(controlX, y, controlWidth, rowHeight), $"{Mathf.RoundToInt(GameAudio.SfxVolume * 100f)}%");
+            if (step != 0) GameAudio.SetSfxVolume(Mathf.Round((GameAudio.SfxVolume + step * VolumeStep) * 10f) / 10f);
+
+            if (DrawButton(new Rect(24, 378, width - 48, 40), "뒤로")) showingSettings = false;
         }
 
         int DrawStepper(Rect rect, string value)

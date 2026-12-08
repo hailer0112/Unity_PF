@@ -132,6 +132,8 @@ namespace Storybook
             float lost = currentHP - remaining;
             currentHP = remaining;
             CombatNumbers.Show(this, lost, kind);
+            if (kind == CombatNumberKind.Basic) GameAudio.Play(Sfx.BasicHit);
+            else if (kind is CombatNumberKind.Skill or CombatNumberKind.SkillPeriodic) GameAudio.Play(Sfx.SkillHit);
             if (crown != null)
             {
                 crownTriggered = true;
@@ -160,6 +162,7 @@ namespace Storybook
             fragmentRecipient = null;
             if (cause == MonsterDeathCause.PlayerKilled)
             {
+                GameAudio.Play(Sfx.MonsterDeath);
                 recipient?.AwardStoryFragments(minimumFragments, maximumFragments);
                 (killRecipient != null ? killRecipient : recipient)?.RecordMonsterKill();
             }

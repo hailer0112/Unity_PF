@@ -105,6 +105,7 @@ namespace Storybook
 
             StoryFragments += amount;
             StoryFragmentsGained?.Invoke(amount);
+            GameAudio.Play(Sfx.FragmentPickup);
         }
 
         internal bool TrySpendStoryFragments(int amount, Func<bool> apply)
@@ -156,6 +157,7 @@ namespace Storybook
 
             currentHP=Mathf.Max(0,currentHP-damage);
             CombatNumbers.Show(this, before - currentHP, kind);
+            GameAudio.Play(IsDead ? Sfx.PlayerDeath : Sfx.PlayerHurt, kind == CombatNumberKind.PlayerHit ? 1f : .45f);
             if(IsDead){player.enabled=false;Died?.Invoke();}else Damaged?.Invoke();
             return true;
         }

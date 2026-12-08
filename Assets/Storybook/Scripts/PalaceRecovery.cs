@@ -45,6 +45,7 @@ namespace Storybook
             if (!CanInteract || (hero.CurrentHP >= hero.MaxHP && controls.CurrentMP >= controls.MaxMP)) return false;
 
             Used = true;
+            GameAudio.Play(Sfx.Fountain);
             hero.TryHeal(hero.MaxHP * fraction);
             controls.RefillMana();
             if (readyLight != null) readyLight.SetActive(false);

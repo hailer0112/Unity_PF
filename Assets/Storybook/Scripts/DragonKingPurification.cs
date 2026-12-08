@@ -47,6 +47,7 @@ namespace Storybook
             combat.PoseDefeat(0f);
             look.BeginPurification();
             look.RenderPurification(0f);
+            GameAudio.Play(Sfx.Purification);
         }
 
         void LateUpdate()
@@ -60,6 +61,7 @@ namespace Storybook
 
             // The player walks to the portal and confirms the return instead of a forced clear screen.
             finished = true;
+            GameAudio.Play(Sfx.ChapterClear);
             ReleasePlayer();
             returnPortal = ArchiveReturnPortal.Open(returnPortalEffect,
                 combat.FloorPointInFront(returnPortalDistance), returnPortalTint, controls);

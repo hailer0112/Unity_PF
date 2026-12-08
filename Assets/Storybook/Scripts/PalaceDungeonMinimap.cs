@@ -290,13 +290,15 @@ namespace Storybook
 #endif
             previousTimeScale = Time.timeScale;
             openMap = this;
-            travelFailed = false;
+            travelFailed = travelSucceeded = false;
             Time.timeScale = 0f;
+            GameAudio.Play(Sfx.MapOpen);
         }
 
         void CloseFullMap()
         {
             if (openMap != this) return;
+            if (travelTarget == null && !travelSucceeded) GameAudio.Play(Sfx.MapClose);
             openMap = null;
             travelTarget = null;
             mapClosedFrame = Time.frameCount;
@@ -333,6 +335,7 @@ namespace Storybook
                         travelTarget = room;
                         travelStarted = Time.unscaledTimeAsDouble;
                         travelAttempted = travelSucceeded = travelFailed = false;
+                        GameAudio.Play(Sfx.FastTravel);
                         break;
                     }
                 }

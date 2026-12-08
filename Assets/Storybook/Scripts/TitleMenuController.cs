@@ -41,6 +41,7 @@ namespace Storybook
             leaving = true;
             menu.interactable = false;
             quitNotice.SetActive(false);
+            GameAudio.Play(Sfx.UiConfirm);
             startButton.targetGraphic.CrossFadeColor(startButton.colors.pressedColor, .025f, true, true);
             StartCoroutine(EnterCharacterSelect());
         }
@@ -68,6 +69,7 @@ namespace Storybook
 #else
             leaving = true;
             menu.interactable = false;
+            GameAudio.Play(Sfx.UiSelect);
             quitButton.targetGraphic.CrossFadeColor(quitButton.colors.pressedColor, .025f, true, true);
             StartCoroutine(ExitAfterFeedback());
 #endif

@@ -29,6 +29,7 @@ namespace Storybook
             var root = new GameObject("Storybook scene transition");
             active = root.AddComponent<StorybookTransition>();
             DontDestroyOnLoad(root);
+            GameAudio.Play(Sfx.Portal);
             active.StartCoroutine(active.Travel(destination, reason, player, effect));
             return true;
         }
@@ -38,6 +39,7 @@ namespace Storybook
             if (IsBusy || player == null || !player.isActiveAndEnabled) return false;
             var root = new GameObject("Palace floor transition");
             active = root.AddComponent<StorybookTransition>();
+            GameAudio.Play(Sfx.Portal);
             active.StartCoroutine(active.TravelFloor(player, emphasizePortal, changeFloor));
             return true;
         }

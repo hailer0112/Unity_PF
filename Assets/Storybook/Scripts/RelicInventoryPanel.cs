@@ -59,11 +59,13 @@ namespace Storybook
             Time.timeScale = 0f;
             active = this;
             scroll = Vector2.zero;
+            GameAudio.Play(Sfx.UiOpen);
         }
 
         void Close()
         {
             if (active != this) return;
+            GameAudio.Play(Sfx.UiClose);
             active = null;
             closedFrame = Time.frameCount;
             Time.timeScale = previousTimeScale;

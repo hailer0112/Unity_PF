@@ -91,6 +91,7 @@ namespace Storybook
         {
             Vector3 offset = target.transform.position - chainOrigin;
             offset.y = 0f;
+            GameAudio.Play(hit == 2 ? Sfx.ExecutionerSlam : Sfx.ExecutionerSlash);
             if (hit == 2)
             {
                 // Visuals cover the same rectangle as the damage check below.

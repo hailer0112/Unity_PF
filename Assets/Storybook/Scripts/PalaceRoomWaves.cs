@@ -187,6 +187,7 @@ namespace Storybook
                 }
 
                 ShowWarnings();
+                GameAudio.Play(Sfx.SpawnWarning);
                 spawnAt = Time.time + settings.WarningSeconds;
                 return;
             }

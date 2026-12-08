@@ -500,6 +500,7 @@ namespace Storybook
             dashReadyAt = Time.timeAsDouble + dashCooldown;
             BeginCurseDash();
             PrepareForAction();
+            GameAudio.Play(Sfx.Dash);
         }
 
         void CancelSwingForDash()
@@ -622,6 +623,7 @@ namespace Storybook
             if (elapsed < azureSlashCastTime) return;
 
             IsCastingAzureSlash = false;
+            GameAudio.Play(Sfx.AzureSlash);
             var health = GetComponent<PlayerHealth>();
             var upgrade = health?.SkillUpgradeFor(HudSkill.AzureSlash);
             float damage = attackDamage * azureSlashDamageMultiplier;
@@ -690,6 +692,7 @@ namespace Storybook
             basicHitPoseUntil = 0d;
             attackTime = 0f;
             gaitPhase = 0f;
+            GameAudio.Play(activeSwing == BasicSwing.Descending ? Sfx.SwingHeavy : Sfx.Swing);
         }
 
         static SwingFacing ResolveSwingFacing(Vector3 offset) =>

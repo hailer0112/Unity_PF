@@ -97,6 +97,7 @@ namespace Storybook
                 var poses = CloneFrames(cloneSlashDirection, out bool full);
                 nextClone = SpawnCloneSlash(poses, 0f, 0f, full);
             }
+            GameAudio.Play(Sfx.CloneSlashCast);
             NotifySkillCast(HudSkill.CloneSlash, spentMana);
             return true;
         }
@@ -303,11 +304,13 @@ namespace Storybook
             }
             if (cloneBurstPrefab == null) cloneBurstPrefab = Resources.Load<CloneAfterimageBurstVisual>("CloneAfterimageBurst");
             if (cloneBurstPrefab != null) Instantiate(cloneBurstPrefab).Play(center, radius);
+            GameAudio.Play(Sfx.AfterimageBurst);
             if (hitMonster) ClearingCamera.SkillImpactShake(ClearingCamera.SkillImpact.AfterimageBurst);
         }
 
         void StrikeCloneSlash(Vector3 origin, Vector3 direction)
         {
+            GameAudio.Play(Sfx.CloneSlashStrike);
             cloneSlashHitTargets.Clear();
             Vector3 center = origin + Vector3.up * .4f;
             foreach (Collider collider in Physics.OverlapSphere(center, cloneSlashRange + .4f,

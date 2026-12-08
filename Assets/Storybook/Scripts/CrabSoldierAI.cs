@@ -70,6 +70,7 @@ namespace Storybook
             attackCenter = transform.position + attackDirection * hitCenterOffset;
             BeginAttackTiming();previousElapsed=0;attemptedHit=false;state=State.Windup;
             visual.Begin(attackDirection);DrawWarning();
+            GameAudio.Play(Sfx.MonsterWindup);
         }
         void DrawWarning()
         {

@@ -68,12 +68,15 @@ namespace Storybook
                 else enemy.ReceiveDamage(ApplyAttackPower(windPressureDamage), transform.position);
             }
             pressureEffect = WindstepUpgradeVfx.ShowPressure(transform.position, windPressureRadius, body);
+            GameAudio.Play(Sfx.WindPressure);
             if (hitTargets.Count > 0) ClearingCamera.SkillImpactShake(ClearingCamera.SkillImpact.WindPressure);
         }
 
         void CreateBlessingAura()
         {
-            if (blessingAura == null) blessingAura = WindstepUpgradeVfx.ShowBlessing(transform, body);
+            if (blessingAura != null) return;
+            blessingAura = WindstepUpgradeVfx.ShowBlessing(transform, body);
+            GameAudio.Play(Sfx.WindBlessing);
         }
 
         internal void ClearWindstepUpgrade()
@@ -136,6 +139,7 @@ namespace Storybook
             windstepEndsAt = now + windstepDuration;
             windstepReadyAt = now + windstepCooldown;
             BeginWindstepVisual();
+            GameAudio.Play(Sfx.Windstep);
             NotifySkillCast(HudSkill.Windstep, spentMana);
             StartWindstepUpgrade();
             return true;

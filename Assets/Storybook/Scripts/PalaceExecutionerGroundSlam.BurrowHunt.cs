@@ -31,6 +31,7 @@ namespace Storybook
             huntPhase = HuntPhase.Dive;
             huntClock = 0f;
             visual.SampleHuntDive(huntFacing, 0f);
+            GameAudio.Play(Sfx.ExecutionerDive);
         }
 
         void TickHunt(float dt)

@@ -403,6 +403,7 @@ namespace Storybook
                 lastWavePlayerPosition = player.transform.position;
                 tidalWave.Launch(waveLane, tip.position);
                 impactEffects.Shake(waveShakeStrength, waveShakeDuration);
+                GameAudio.Play(Sfx.KingWave);
                 return;
             }
             Vector3 impactDirection = Vector3.ProjectOnPlane(center - transform.position, Vector3.up);
@@ -412,10 +413,12 @@ namespace Storybook
                 preferWave = true;
                 SetRing(shock, lockedRadius * .16f, RingHeight + .005f, new Color(1f, .68f, .41f, .95f));
                 impactEffects.PlayTrident(center, lockedRadius, impactDirection.normalized, tridentShakeStrength, tridentShakeDuration);
+                GameAudio.Play(Sfx.KingTrident);
             }
             else
             {
                 eruption.PlayImpact(center, lockedRadius);
+                GameAudio.Play(Sfx.KingGeyser);
                 impactEffects.PlayEruption(center, lockedRadius, impactDirection.normalized, eruptionShakeStrength, eruptionShakeDuration);
             }
 

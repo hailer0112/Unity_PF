@@ -76,6 +76,7 @@ namespace Storybook
                 ApplyLook(true);
                 presentationStartedAt = Time.time;
                 Shake(surgeShakeStrength, surgeShakeDuration);
+                GameAudio.Play(Sfx.KingRoar);
             }
 
             if (phase == Phase.First) return false;

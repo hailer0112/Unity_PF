@@ -54,6 +54,7 @@ namespace Storybook
             swordTyphoonStartedAt = Time.timeAsDouble;
             swordTyphoonReadyAt = swordTyphoonStartedAt + swordTyphoonCooldown;
             IsCastingSwordTyphoon = true;
+            GameAudio.Play(Sfx.TyphoonCast);
             NotifySkillCast(HudSkill.SwordTyphoon, spentMana);
             return true;
         }

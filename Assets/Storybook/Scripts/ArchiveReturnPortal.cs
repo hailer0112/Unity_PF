@@ -79,6 +79,7 @@ namespace Storybook
             previousTimeScale = Time.timeScale;
             Time.timeScale = 0f;
             confirming = this;
+            GameAudio.Play(Sfx.UiOpen);
         }
 
         void Close()
@@ -145,7 +146,9 @@ namespace Storybook
         {
             bool hovered = rect.Contains(Event.current.mousePosition);
             RelicInventoryPanel.Frame(rect, Gold, hovered ? new Color(.23f, .18f, .23f) : Well);
-            return GUI.Button(rect, label, buttonLabel);
+            bool clicked = GUI.Button(rect, label, buttonLabel);
+            if (clicked) GameAudio.Play(Sfx.UiSelect);
+            return clicked;
         }
 
         void InitializeStyles()

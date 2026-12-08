@@ -205,7 +205,11 @@ namespace Storybook
             colors.pressedColor = new Color32(240, 171, 92, 255);
             colors.fadeDuration = .08f;
             button.colors = colors;
-            button.onClick.AddListener(() => click());
+            button.onClick.AddListener(() =>
+            {
+                GameAudio.Play(Sfx.UiSelect);
+                click();
+            });
             return button;
         }
 

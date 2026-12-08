@@ -116,6 +116,13 @@ namespace Storybook
             effects.PlayCollection(pickupSparks);
             if (treasureDrop?.CollectionSound is AudioClip sound)
                 AudioSource.PlayClipAtPoint(sound, transform.position, .65f);
+            else if (blocked == null)
+            {
+                // Fragments already sound from AwardStoryFragments.
+                if (loot.Kind == PalaceChestReward.Health) GameAudio.Play(Sfx.HpPickup);
+                else if (loot.Kind == PalaceChestReward.Mana) GameAudio.Play(Sfx.MpPickup);
+                else if (loot.Kind == PalaceChestReward.Relic) GameAudio.Play(Sfx.RelicPickup);
+            }
             Destroy(gameObject);
             return true;
         }

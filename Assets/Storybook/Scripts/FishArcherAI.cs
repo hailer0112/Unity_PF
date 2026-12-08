@@ -101,6 +101,7 @@ namespace Storybook
             {
                 fired = true;
                 visual.MarkRelease();
+                GameAudio.Play(Sfx.ArcherShot);
                 aimGuide.enabled = false;
                 FishArcherBolt.Launch(Muzzle(), shotDirection, boltSpeed, boltRange, BoltRadius, ScaledDamage(boltDamage),
                     aimGuide.sharedMaterial, visual.BoltTrailOffset(shotDirection));

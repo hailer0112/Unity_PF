@@ -333,6 +333,7 @@ namespace Storybook
                             PalacePickupVisual.Tint(kind));
                     var sound = shopPresentation.PurchaseSound;
                     if (sound != null) AudioSource.PlayClipAtPoint(sound, position);
+                    else GameAudio.Play(Sfx.Purchase);
                 }
                 return;
             }

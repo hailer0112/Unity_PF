@@ -64,6 +64,7 @@ namespace Storybook
                 warning = PufferfishHazard.Create("Pufferfish blast warning", transform, blastCenter,
                     blastRadius, groundMaterial);
                 warning.SetCharge(0f);
+                GameAudio.Play(Sfx.PufferInflate);
                 return;
             }
 
@@ -75,6 +76,7 @@ namespace Storybook
         {
             // Resolve the death before any damage, effects or re-entrant callbacks.
             if (!health.TrySelfDestruct()) return;
+            GameAudio.Play(Sfx.PufferExplode);
             PufferfishHazard.Create("Pufferfish explosion", transform.parent, blastCenter, blastRadius, groundMaterial)
                 .ShowBurst();
             PufferfishHazard.CreatePoison(transform.parent, blastCenter, poisonRadius, target,

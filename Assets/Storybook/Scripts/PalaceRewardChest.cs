@@ -34,6 +34,7 @@ namespace Storybook
             state = ChestState.Opening;
             loot = reward;
             artwork.sprite = openingSprite;
+            GameAudio.Play(Sfx.ChestOpen);
             StartCoroutine(FinishOpening(dropPosition));
         }
 

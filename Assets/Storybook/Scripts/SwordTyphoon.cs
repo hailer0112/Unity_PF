@@ -16,6 +16,7 @@ namespace Storybook
         HongGildong attacker;
         SwordTyphoonVisual visuals;
         ClearingCamera hitCamera;
+        AudioSource windLoop;
         LayerMask targetMask;
         double startedAt;
         float radius, duration, interval, tickDamage, burstDamage, pullSpeed;
@@ -42,13 +43,19 @@ namespace Storybook
             vortex.startedAt = Time.timeAsDouble;
             vortex.visuals = root.AddComponent<SwordTyphoonVisual>();
             vortex.visuals.Configure(radius, duration, groundFrames);
+            vortex.windLoop = GameAudio.AttachLoop(root, Sfx.TyphoonLoop);
             return vortex;
         }
 
         void LateUpdate()
         {
-            if (RelicInventoryPanel.BlocksGameplay) return;
+            if (RelicInventoryPanel.BlocksGameplay)
+            {
+                if (windLoop != null) windLoop.volume = 0f;
+                return;
+            }
             double elapsed = Time.timeAsDouble - startedAt;
+            UpdateWindLoop((float)elapsed);
             double activeElapsed = Math.Min(elapsed, duration);
             CollectTargets();
             // Catch up due ticks after a slow frame, including the tick at expiry.
@@ -63,6 +70,8 @@ namespace Storybook
             if (elapsed >= duration)
             {
                 DamageTargets(burstDamage);
+                GameAudio.Play(Sfx.TyphoonBurst);
+                if (windLoop != null) windLoop.Stop();
                 if (!isActiveAndEnabled) return;
                 if (targets.Count > 0 && hitCamera != null)
                     hitCamera.RequestSkillImpactShake(ClearingCamera.SkillImpact.TyphoonFinale);
@@ -74,6 +83,17 @@ namespace Storybook
 
             PullTargets();
             visuals.Spin((float)elapsed);
+        }
+
+        // The wind rises over the first moment and thins out just before the burst takes over.
+        void UpdateWindLoop(float elapsed)
+        {
+            if (windLoop == null) return;
+            const float FadeIn = .25f, FadeOut = .35f;
+            float envelope = Mathf.Min(Mathf.Clamp01(elapsed / FadeIn), Mathf.Clamp01((duration - elapsed) / FadeOut));
+            // Menus freeze the typhoon with timeScale 0; the wind goes quiet with it.
+            if (Time.timeScale <= 0f) envelope = 0f;
+            windLoop.volume = GameAudio.LoopVolume(Sfx.TyphoonLoop) * envelope;
         }
 
         void CollectTargets()

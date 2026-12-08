@@ -384,6 +384,8 @@ namespace Storybook
 
         void SetGates(bool closed)
         {
+            GameAudio.Play(closed ? Sfx.GateLock : Sfx.GateOpen);
+            if (!closed && Layout.Type != PalaceRoomType.Boss) GameAudio.Play(Sfx.RoomClear);
             for (int side = 0; side < gates.Length; side++)
                 if (IsLinked(side) && gates[side] != null) gates[side].SetActive(closed);
         }

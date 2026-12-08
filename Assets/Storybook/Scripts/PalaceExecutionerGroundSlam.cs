@@ -131,6 +131,7 @@ namespace Storybook
                 outline.SetPosition(i + 1, ground + Quaternion.Euler(0f, arc * (i / 32f - .5f), 0f) * direction * reach);
             outline.enabled = true;
             warning.BeginSector(ground, direction, reach, arc);
+            GameAudio.Play(Sfx.MonsterWindup);
         }
 
         void TickAttack(float dt)
@@ -176,6 +177,7 @@ namespace Storybook
             float near = index * width;
             float far = (index + 1) * width;
             if (index == 0) vfx.Impact(origin + direction * Mathf.Min(far, .96f), direction);
+            GameAudio.Play(Sfx.ExecutionerSlam, index == 0 ? 1f : .6f);
             vfx.Wave(origin, direction, arc, near, far, interval);
 
             Vector3 offset = target.transform.position - origin;

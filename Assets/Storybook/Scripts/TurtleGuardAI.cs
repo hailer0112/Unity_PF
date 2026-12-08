@@ -125,6 +125,7 @@ namespace Storybook
             outline.enabled = true;
             warning.Begin(origin, direction, spearWidth, spearReach);
             CurrentState = State.Windup;
+            GameAudio.Play(Sfx.TurtleCharge);
         }
 
         void TickThrust()

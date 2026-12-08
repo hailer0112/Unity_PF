@@ -32,6 +32,7 @@ namespace Storybook
             previousTimeScale = Time.timeScale;
             Time.timeScale = 0f;
             active = this;
+            GameAudio.Play(Sfx.UiOpen);
             return true;
         }
 
@@ -103,6 +104,7 @@ namespace Storybook
                 RelicInventoryPanel.Frame(select, Gold, Panel);
                 if (GUI.Button(select, "선택", button) && room.TryClaimTrialUpgrade(offer))
                 {
+                    GameAudio.Play(Sfx.UpgradeChosen);
                     Close();
                     return;
                 }

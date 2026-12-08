@@ -35,6 +35,7 @@ namespace Storybook
         internal bool TryInteract(HongGildong player)
         {
             if (!InRange(player.transform.position)) return false;
+            GameAudio.Play(Sfx.AltarStart);
             Interacted?.Invoke(player);
             return true;
         }

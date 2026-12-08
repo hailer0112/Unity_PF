@@ -53,6 +53,7 @@ namespace Storybook
             pickupFactory = factory;
             state = State.Opening;
             artwork.sprite = openSprite;
+            GameAudio.Play(Sfx.ChestOpen);
             revealEndsAt = Time.time + Mathf.Max(.01f, revealDuration);
             opening = StartCoroutine(FinishOpening());
             return true;
